@@ -15,6 +15,7 @@
   .card-img { height: 220px; object-fit: cover; width: 100%; display: block; }
   .placeholder-img { height: 220px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: #0A0A0A; color: #fff; }
   .placeholder-img img { height: 64px; width: auto; background: #fff; border-radius: 10px; padding: 6px 10px; }
+  .hero { background: linear-gradient(rgba(10,10,10,.72), rgba(10,10,10,.80)), url('./hero-realty.jpg') center/cover no-repeat; }
 </style>
 </head>
 <body class="bg-zinc-100 text-zinc-900">
@@ -36,7 +37,7 @@
 </header>
 
 <!-- Hero -->
-<section class="bg-[#0A0A0A] text-white">
+<section class="hero text-white">
   <div class="max-w-6xl mx-auto px-4 py-10 sm:py-14">
     <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight">Propiedades en Venta y Renta</h1>
     <p class="mt-3 text-zinc-300 max-w-2xl">Lo que ves aquí es el inventario real de Zenil, actualizado al momento desde nuestro sistema. Si algo te interesa, escríbenos y te lo confirmamos.</p>
@@ -83,10 +84,54 @@
   <section id="vender" class="bg-white rounded-2xl shadow-sm border p-5 sm:p-8">
     <h2 class="text-2xl font-extrabold tracking-tight">¿Quieres vender o rentar tu propiedad?</h2>
     <p class="mt-2 text-sm text-zinc-600">Déjanos tus datos y el equipo de Zenil te contacta para ayudarte a venderla o rentarla.</p>
-    <div class="mt-5">
-      <iframe src="https://docs.google.com/forms/d/e/1FAIpQLScD6gdX2SoaCVRAMLXQcaxKh5WYAGyeyamxztsGEeKgXgV04g/viewform?embedded=true" width="100%" height="1150" frameborder="0" marginheight="0" marginwidth="0" loading="lazy" title="Formulario para vender o rentar tu propiedad">Cargando formulario…</iframe>
-      <p class="mt-3 text-sm text-zinc-500">Si el formulario no carga, ábrelo aquí: <a class="text-amber-600 font-semibold underline" href="https://docs.google.com/forms/d/e/1FAIpQLScD6gdX2SoaCVRAMLXQcaxKh5WYAGyeyamxztsGEeKgXgV04g/viewform" target="_blank" rel="noopener">Formulario para vender o rentar tu propiedad</a></p>
-    </div>
+    <form id="form-lead" class="mt-6 space-y-4">
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div>
+          <label for="lead-nombre" class="block text-sm font-bold mb-1">Nombre completo *</label>
+          <input id="lead-nombre" name="nombre" type="text" required class="w-full px-3 py-2 border rounded-xl text-sm" placeholder="Tu nombre completo">
+        </div>
+        <div>
+          <label for="lead-telefono" class="block text-sm font-bold mb-1">Teléfono / WhatsApp *</label>
+          <input id="lead-telefono" name="telefono" type="tel" required class="w-full px-3 py-2 border rounded-xl text-sm" placeholder="33 1234 5678">
+        </div>
+      </div>
+      <div>
+        <label for="lead-correo" class="block text-sm font-bold mb-1">Correo electrónico *</label>
+        <input id="lead-correo" name="correo" type="email" required class="w-full px-3 py-2 border rounded-xl text-sm" placeholder="tu@correo.com">
+      </div>
+      <fieldset>
+        <legend class="text-sm font-bold mb-1">¿Qué quieres hacer con tu propiedad? *</legend>
+        <div class="flex flex-wrap gap-4 text-sm">
+          <label class="flex items-center gap-1.5"><input type="radio" name="accion" value="Vender" required> Vender</label>
+          <label class="flex items-center gap-1.5"><input type="radio" name="accion" value="Rentar"> Rentar</label>
+          <label class="flex items-center gap-1.5"><input type="radio" name="accion" value="No estoy seguro"> No estoy seguro</label>
+        </div>
+      </fieldset>
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div>
+          <label for="lead-tipo" class="block text-sm font-bold mb-1">Tipo de propiedad *</label>
+          <select id="lead-tipo" name="tipo" required class="w-full px-3 py-2 border rounded-xl text-sm bg-white">
+            <option value="">Elige una opción</option>
+            <option>Casa</option>
+            <option>Departamento</option>
+            <option>Terreno</option>
+            <option>Local comercial</option>
+            <option>Otro</option>
+          </select>
+        </div>
+        <div>
+          <label for="lead-ubicacion" class="block text-sm font-bold mb-1">Ubicación (colonia y municipio) *</label>
+          <input id="lead-ubicacion" name="ubicacion" type="text" required class="w-full px-3 py-2 border rounded-xl text-sm" placeholder="Colonia, municipio">
+        </div>
+      </div>
+      <div>
+        <label for="lead-descripcion" class="block text-sm font-bold mb-1">Cuéntanos de tu propiedad</label>
+        <textarea id="lead-descripcion" name="descripcion" rows="3" class="w-full px-3 py-2 border rounded-xl text-sm" placeholder="Recámaras, baños, metros, precio que tienes en mente o cualquier detalle que nos ayude."></textarea>
+      </div>
+      <p id="lead-mensaje" class="hidden text-sm px-4 py-3 rounded-xl"></p>
+      <button id="lead-boton" type="submit" class="w-full sm:w-auto text-white font-bold px-6 py-3 rounded-xl bg-gold">Enviar mis datos</button>
+      <p class="text-xs text-zinc-500">Si prefieres, también puedes llenar el <a class="text-amber-600 font-semibold underline" href="https://docs.google.com/forms/d/e/1FAIpQLScD6gdX2SoaCVRAMLXQcaxKh5WYAGyeyamxztsGEeKgXgV04g/viewform" target="_blank" rel="noopener">formulario de Google</a>.</p>
+    </form>
   </section>
 </main>
 
@@ -114,6 +159,7 @@
   </div>
 </footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 <script>
 (function () {
   var SUPABASE_URL = 'https://molaczplmyhdiacjtzwf.supabase.co';
@@ -134,8 +180,8 @@
 
   function badgeClass(estatus) {
     var e = (estatus || '').toLowerCase();
-    if (e === 'disponible') return 'bg-emerald-600';
-    if (e === 'apartado' || e === 'apartada') return 'bg-amber-600';
+    if (e === 'disponible') return 'bg-amber-600';
+    if (e === 'apartado' || e === 'apartada') return 'bg-zinc-900';
     return 'bg-zinc-600';
   }
 
@@ -245,7 +291,9 @@
       var data = await fetchPayload();
       // ZV-001 es la propiedad de prueba; se oculta hasta eliminarla del CRM.
       ventasTodas = (data.ventas || []).filter(function (v) { return v && v.clave !== 'ZV-001'; });
-      var rentas = (data.rentas || []).filter(function (r) { return r && r.estatus === 'Disponible'; });
+      // ZR-004 Isla Malta: no disponible por decisión de Ismael (2026-11-28); se oculta de la página
+      // aunque en el CRM siga como Disponible, porque la app no tiene estatus "No disponible".
+      var rentas = (data.rentas || []).filter(function (r) { return r && r.estatus === 'Disponible' && r.clave !== 'ZR-004'; });
       llenarFiltros();
       renderVentas();
       var contR = document.getElementById('lista-rentas');
@@ -260,6 +308,77 @@
       document.getElementById('lista-rentas').innerHTML = '<p class="text-sm text-red-700 col-span-full">No se pudo cargar el inventario. Revisa tu conexión e inténtalo de nuevo.</p>';
       mostrarEstado('No se pudo cargar el inventario en este momento. Inténtalo de nuevo más tarde.', true);
     }
+  }
+
+  // --- Formulario de propietarios: directo al CRM + correo a Poly ---
+  var EMAILJS_PUBLIC_KEY = 'Xm-X2Ye7HnvycN1tZ';
+  var EMAILJS_SERVICE = 'service_v1u1tjb';
+  var EMAILJS_TEMPLATE_LEAD = 'template_lead_zenil';
+  if (window.emailjs) { try { emailjs.init(EMAILJS_PUBLIC_KEY); } catch (e) { /* el aviso por correo queda pendiente */ } }
+
+  async function guardarLead(lead) {
+    var headers = { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' };
+    var res = await fetch(SUPABASE_URL + '/rest/v1/zenil_store?select=payload&id=eq.1', { headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY } });
+    if (!res.ok) throw new Error('No se pudo leer el sistema (HTTP ' + res.status + ')');
+    var rows = await res.json();
+    var payload = (rows && rows[0] && rows[0].payload) || {};
+    if (!Array.isArray(payload.leadsPropietarios)) payload.leadsPropietarios = [];
+    payload.leadsPropietarios.push(lead);
+    var res2 = await fetch(SUPABASE_URL + '/rest/v1/zenil_store?id=eq.1', { method: 'PATCH', headers: headers, body: JSON.stringify({ payload: payload }) });
+    if (!res2.ok) throw new Error('No se pudo guardar en el sistema (HTTP ' + res2.status + ')');
+  }
+
+  async function avisarLeadPorCorreo(lead) {
+    // La plantilla "template_lead_zenil" se crea en el panel de EmailJS con destino poly91@muse.ai.
+    // Si aún no existe, el aviso por correo se omite sin bloquear el registro en el CRM.
+    if (!window.emailjs) return;
+    try {
+      await emailjs.send(EMAILJS_SERVICE, EMAILJS_TEMPLATE_LEAD, {
+        nombre: lead.nombre, telefono: lead.telefono, correo: lead.correo,
+        accion: lead.accion, tipo: lead.tipo, ubicacion: lead.ubicacion,
+        descripcion: lead.descripcion || '', fecha: lead.fecha, origen: lead.origen
+      });
+    } catch (e) { console.warn('Aviso por correo pendiente (plantilla EmailJS por crear):', e); }
+  }
+
+  var formLead = document.getElementById('form-lead');
+  if (formLead) {
+    formLead.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      var btn = document.getElementById('lead-boton');
+      var msg = document.getElementById('lead-mensaje');
+      btn.disabled = true;
+      btn.textContent = 'Enviando…';
+      msg.classList.add('hidden');
+      var accion = (formLead.querySelector('input[name="accion"]:checked') || {}).value || '';
+      var lead = {
+        id: 'L' + Date.now(),
+        fecha: new Date().toISOString(),
+        nombre: document.getElementById('lead-nombre').value.trim(),
+        telefono: document.getElementById('lead-telefono').value.trim(),
+        correo: document.getElementById('lead-correo').value.trim(),
+        accion: accion,
+        tipo: document.getElementById('lead-tipo').value,
+        ubicacion: document.getElementById('lead-ubicacion').value.trim(),
+        descripcion: document.getElementById('lead-descripcion').value.trim(),
+        origen: 'Página web',
+        estatus: 'Nuevo'
+      };
+      try {
+        await guardarLead(lead);
+        avisarLeadPorCorreo(lead); // no bloquea: si la plantilla no existe aún, el lead ya quedó en el CRM
+        msg.textContent = '¡Gracias, ' + lead.nombre.split(' ')[0] + '! Ya recibimos tus datos y el equipo de Zenil te contactará pronto.';
+        msg.className = 'text-sm px-4 py-3 rounded-xl border border-amber-300 bg-amber-50 text-amber-800';
+        msg.classList.remove('hidden');
+        formLead.reset();
+      } catch (err) {
+        msg.textContent = 'No se pudo enviar el formulario. Inténtalo de nuevo o usa el formulario de Google de abajo.';
+        msg.className = 'text-sm px-4 py-3 rounded-xl border border-red-300 bg-red-50 text-red-800';
+        msg.classList.remove('hidden');
+      }
+      btn.disabled = false;
+      btn.textContent = 'Enviar mis datos';
+    });
   }
 
   plazaSel.addEventListener('change', renderVentas);
