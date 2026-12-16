@@ -1,0 +1,2379 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zenil Grupo — Sistema Integral de Gestión Inmobiliaria</title>
+  <meta name="theme-color" content="#0A0A0A">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] },
+          colors: { brand: { black: '#0A0A0A', card: '#141414', gold: '#D97706', goldHover: '#B45309', goldLight: '#FEF3C7' } }
+        }
+      }
+    }
+  </script>
+  <style>
+    @media print {
+      body * { visibility: hidden; }
+      #modal-recibo, #modal-recibo * { visibility: visible; }
+      #modal-recibo {
+        position: absolute; left: 0; top: 0; width: 100%; height: 100%;
+        background: white !important; display: flex !important; align-items: center; justify-content: center;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-zinc-100 text-zinc-900 font-sans antialiased min-h-screen relative">
+
+  <!-- WHATSAPP -->
+  <div class="fixed bottom-6 right-6 z-40">
+    <a href="https://wa.me/523300000000?text=Hola%20Zenil%20Grupo" target="_blank" class="bg-emerald-600 hover:bg-emerald-700 text-white p-4 rounded-full shadow-2xl flex items-center justify-center transition-all hover:scale-105">
+      <i class="fa-brands fa-whatsapp text-2xl"></i>
+    </a>
+  </div>
+
+  <!-- MENÚ MÓVIL -->
+  <div id="mobile-menu-drawer" class="fixed inset-0 bg-black/95 z-50 hidden flex flex-col p-6 text-white">
+    <div class="flex justify-between items-center pb-4 border-b border-zinc-800">
+      <h2 class="font-extrabold text-xl text-amber-500">Menú Zenil Grupo</h2>
+      <button onclick="toggleMobileMenu()" class="text-zinc-400 hover:text-white text-2xl p-2"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <nav class="py-6 space-y-3 flex-1 overflow-y-auto" id="nav-menu-mobile"></nav>
+  </div>
+
+  <!-- LOGIN SEGURO -->
+  <div id="view-login" class="fixed inset-0 bg-black z-50 flex items-center justify-center p-4">
+    <div class="max-w-md w-full bg-zinc-900 border border-zinc-800 rounded-3xl p-8 shadow-2xl space-y-6 text-center">
+      <div class="flex flex-col items-center justify-center gap-3">
+        <div class="w-24 h-24 bg-white rounded-2xl p-2 flex items-center justify-center border border-amber-500/40 shadow-inner overflow-hidden">
+      <img src="./logo-zenilg.png" alt="Logo Zenil Grupo" class="w-full h-full object-contain" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');">
+      <i class="fa-solid fa-building text-3xl text-amber-500 hidden"></i>
+    </div>
+        <div>
+          <h1 class="font-extrabold text-2xl tracking-tight text-white leading-none">Zenil Grupo</h1>
+          <span class="text-xs font-semibold text-amber-400 tracking-widest uppercase">Realty &bull; Soluciones</span>
+        </div>
+      </div>
+      <form onsubmit="handleLogin(event)" class="space-y-4 text-left">
+        <div>
+          <label class="block text-xs font-semibold text-zinc-300 uppercase mb-1">Usuario / Correo / Nombre</label>
+          <input type="text" id="login-user" required placeholder="admin, correo o personal" class="w-full px-4 py-3 bg-zinc-800 border border-zinc-700 rounded-xl text-white text-sm focus:ring-2 focus:ring-amber-500">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-zinc-300 uppercase mb-1">Contraseña / PIN</label>
+          <input type="password" id="login-pass" required placeholder="****" class="w-full px-4 py-3 bg-zinc-800 border border-zinc-700 rounded-xl text-white text-sm font-bold tracking-widest focus:ring-2 focus:ring-amber-500">
+        </div>
+        <button type="submit" class="w-full py-3 bg-amber-500 hover:bg-amber-600 text-black font-extrabold rounded-xl text-sm shadow-lg transition">Ingresar al Sistema</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- APP PRINCIPAL -->
+  <div id="view-app" class="hidden min-h-screen flex flex-col md:flex-row">
+    <!-- SIDEBAR ESCRITORIO -->
+    <aside class="w-full md:w-64 bg-black text-white flex-col justify-between hidden md:flex min-h-screen z-30 border-r border-zinc-900">
+      <div>
+        <div class="p-6 border-b border-zinc-900 flex items-center gap-4">
+          <img src="./logo-zenilg.png" alt="Logo Zenil Grupo" class="w-10 h-10 object-contain rounded-lg bg-white p-1 shrink-0" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');">
+    <i class="fa-solid fa-building text-2xl text-amber-500 hidden"></i>
+          <div><h1 class="font-extrabold text-xl tracking-tight text-white leading-none">Zenil</h1><span class="text-[10px] font-semibold text-amber-400 tracking-widest uppercase">Grupo</span></div>
+        </div>
+        <nav class="p-4 space-y-2" id="nav-menu"></nav>
+      </div>
+      <div class="p-4 border-t border-zinc-900 text-xs text-zinc-500 text-center"><span class="font-bold text-amber-400">Guadalajara, Jal.</span></div>
+    </aside>
+
+    <!-- CONTENIDO -->
+    <main class="flex-1 p-4 md:p-8 overflow-y-auto">
+      <div class="flex flex-wrap items-center justify-between gap-4 mb-6 pb-4 border-b border-zinc-200 bg-white p-4 rounded-2xl shadow-sm">
+        <div class="flex items-center gap-3">
+          <button onclick="toggleMobileMenu()" class="md:hidden w-10 h-10 flex items-center justify-center rounded-xl bg-amber-500 text-black font-extrabold text-lg shadow">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div class="w-10 h-10 flex items-center justify-center rounded-xl bg-white border border-zinc-200 p-1 overflow-hidden">
+      <img src="./logo-zenilg.png" alt="Logo Zenil Grupo" class="w-full h-full object-contain" onerror="this.parentElement.classList.remove('bg-white','border-zinc-200','p-1'); this.parentElement.classList.add('bg-black','text-amber-500'); this.replaceWith(Object.assign(document.createElement('i'), {className:'fa-solid fa-building text-lg'}));">
+    </div>
+          <div>
+            <h2 id="section-title" class="text-xl font-bold text-zinc-900">Dashboard General</h2>
+            <p class="text-xs text-zinc-500" id="user-role-subtitle">Sesión Activa</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <div id="user-badge" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-black text-amber-400 border border-amber-500/30"></div>
+          <button id="btn-cambiar-pin-prop" onclick="openModal('modal-pin-propietario')" class="hidden px-3 py-1.5 rounded-lg text-xs font-bold text-amber-800 bg-amber-100 hover:bg-amber-200 transition"><i class="fa-solid fa-key mr-1"></i> Cambiar PIN</button>
+          <button onclick="logout()" class="px-3 py-1.5 rounded-lg text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 transition"><i class="fa-solid fa-right-from-bracket"></i> Salir</button>
+        </div>
+      </div>
+
+      <!-- DASHBOARD -->
+      <section id="sec-dashboard" class="space-y-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div class="bg-white p-5 rounded-2xl border border-zinc-200 shadow-sm"><p class="text-xs font-semibold text-zinc-400 uppercase">Propiedades</p><h3 class="text-3xl font-extrabold text-zinc-900 mt-1" id="dash-total-prop">0</h3></div>
+          <div class="bg-white p-5 rounded-2xl border border-zinc-200 shadow-sm"><p class="text-xs font-semibold text-zinc-400 uppercase">Propiedades en Venta</p><h3 class="text-3xl font-extrabold text-zinc-900 mt-1" id="dash-total-ventas-prop">0</h3></div>
+          <div class="bg-white p-5 rounded-2xl border border-zinc-200 shadow-sm"><p class="text-xs font-semibold text-zinc-400 uppercase">Prospectos</p><h3 class="text-3xl font-extrabold text-amber-600 mt-1" id="dash-total-pros">0</h3></div>
+          <div class="bg-white p-5 rounded-2xl border border-zinc-200 shadow-sm"><p class="text-xs font-semibold text-zinc-400 uppercase">Prospectos de Venta</p><h3 class="text-3xl font-extrabold text-amber-600 mt-1" id="dash-total-ventas-pros">0</h3></div>
+          <div class="bg-white p-5 rounded-2xl border border-zinc-200 shadow-sm"><p class="text-xs font-semibold text-zinc-400 uppercase">Propietarios</p><h3 class="text-3xl font-extrabold text-amber-600 mt-1" id="dash-total-propn">0</h3></div>
+          <div class="bg-white p-5 rounded-2xl border border-zinc-200 shadow-sm"><p class="text-xs font-semibold text-zinc-400 uppercase">Inquilinos</p><h3 class="text-3xl font-extrabold text-emerald-600 mt-1" id="dash-total-inq">0</h3></div>
+          <div class="bg-white p-5 rounded-2xl border border-zinc-200 shadow-sm"><p class="text-xs font-semibold text-zinc-400 uppercase">Personal</p><h3 class="text-3xl font-extrabold text-blue-600 mt-1" id="dash-total-emp">0</h3></div>
+          <div class="bg-white p-5 rounded-2xl border border-zinc-200 shadow-sm"><p class="text-xs font-semibold text-zinc-400 uppercase">Tickets</p><h3 class="text-3xl font-extrabold text-rose-600 mt-1" id="dash-total-tickets">0</h3></div>
+        </div>
+      </section>
+
+      <!-- PROPIEDADES -->
+      <section id="sec-propiedades" class="space-y-6 hidden">
+        <div class="flex justify-between items-center bg-white p-4 rounded-2xl border border-zinc-200 shadow-sm">
+          <h3 class="text-lg font-bold text-zinc-900" id="propiedades-header-title">Zenil Realty — Inventario</h3>
+          <button id="btn-nueva-prop" onclick="openModal('modal-propiedad')" class="bg-amber-500 hover:bg-amber-600 text-black font-extrabold px-4 py-2 rounded-xl text-sm"><i class="fa-solid fa-plus"></i> + Nueva Propiedad</button>
+        </div>
+        <div id="grid-propiedades" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+      </section>
+
+      <!-- GALERÍA PROPIEDADES EN VENTA -->
+      <section id="sec-galeria-ventas" class="space-y-6 hidden">
+        <div class="flex flex-wrap justify-between items-center gap-3 bg-white p-4 rounded-2xl border border-zinc-200 shadow-sm">
+          <div>
+            <h3 class="text-lg font-bold text-zinc-900">Galería de Propiedades en Venta</h3>
+            <p class="text-xs text-zinc-500">Inventario nacional e internacional (MXN / USD)</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="filtro-moneda-venta" onchange="renderGaleriaVentas()" class="px-3 py-2 border rounded-xl text-xs font-bold bg-white">
+              <option value="TODAS">Todas las monedas</option>
+              <option value="MXN">Solo MXN</option>
+              <option value="USD">Solo USD</option>
+            </select>
+            <button onclick="abrirModalVentaProp(-1)" class="bg-black text-amber-400 px-4 py-2 rounded-xl text-xs font-extrabold shadow hover:bg-zinc-900"><i class="fa-solid fa-plus mr-1"></i> Nueva Venta</button>
+          </div>
+        </div>
+        <div id="grid-galeria-ventas" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+      </section>
+      <!-- CRM VENTAS -->
+      <section id="sec-ventas" class="space-y-6 hidden">
+        <div class="flex flex-wrap justify-between items-center gap-3 bg-white p-4 rounded-2xl border border-zinc-200 shadow-sm">
+          <div>
+            <h3 class="text-lg font-bold text-zinc-900">CRM de Ventas</h3>
+            <p class="text-xs text-zinc-500">Seguimiento local y en el extranjero (Embajadores / Redes)</p>
+          </div>
+          <button onclick="abrirModalVentaPros(-1)" class="bg-black text-amber-400 px-4 py-2 rounded-xl text-xs font-extrabold shadow hover:bg-zinc-900"><i class="fa-solid fa-plus mr-1"></i> Prospecto Venta</button>
+        </div>
+        <div class="bg-white rounded-2xl shadow-sm border overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead><tr class="bg-zinc-50 text-zinc-500 border-b"><th class="p-3">Nombre</th><th class="p-3">Teléfono</th><th class="p-3">Email</th><th class="p-3">Propiedad</th><th class="p-3">Precio</th><th class="p-3">Comisión</th><th class="p-3">Estatus</th><th class="p-3">Próximo Seguimiento</th><th class="p-3">Observaciones</th><th class="p-3 text-right">Acciones</th></tr></thead>
+            <tbody id="table-ventas-prospectos" class="bg-white divide-y divide-zinc-100"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- PROSPECTOS (CRM) -->
+      <section id="sec-prospectos" class="space-y-6 hidden">
+        <div class="flex justify-between items-center bg-white p-4 rounded-2xl border border-zinc-200 shadow-sm">
+          <h3 class="text-lg font-bold text-zinc-900">CRM &mdash; Gestión de Prospectos</h3>
+          <button onclick="openModal('modal-prospecto')" class="bg-amber-500 hover:bg-amber-600 text-black font-extrabold px-4 py-2 rounded-xl text-sm"><i class="fa-solid fa-user-plus"></i> + Nuevo Prospecto</button>
+        </div>
+        <div class="bg-white rounded-2xl border border-zinc-200 shadow-sm p-6 overflow-x-auto">
+          <table class="w-full text-left text-sm border-collapse">
+            <thead><tr class="bg-zinc-50 text-zinc-500 border-b"><th class="p-3">Nombre</th><th class="p-3">Teléfono</th><th class="p-3">Email</th><th class="p-3">Propiedad Renta</th><th class="p-3">Origen</th><th class="p-3">Presupuesto</th><th class="p-3">Estatus</th><th class="p-3">Próximo Seguimiento</th><th class="p-3">Observaciones</th><th class="p-3 text-right">Acciones</th></tr></thead>
+            <tbody id="table-prospectos" class="divide-y"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- PROPIETARIOS -->
+      <section id="sec-propietarios" class="space-y-6 hidden">
+        <div class="flex justify-between items-center bg-white p-4 rounded-2xl border border-zinc-200 shadow-sm">
+          <h3 class="text-lg font-bold text-zinc-900">Directorio de Propietarios</h3>
+          <button onclick="openModal('modal-propietario')" class="bg-amber-500 hover:bg-amber-600 text-black font-extrabold px-4 py-2 rounded-xl text-sm"><i class="fa-solid fa-user-plus"></i> + Registrar Propietario</button>
+        </div>
+        <div class="bg-white rounded-2xl border border-zinc-200 shadow-sm p-6 overflow-x-auto">
+          <table class="w-full text-left text-sm border-collapse">
+            <thead><tr class="bg-zinc-50 text-zinc-500 border-b"><th class="p-3">Nombre</th><th class="p-3">Teléfono</th><th class="p-3">Email</th><th class="p-3">PIN Acceso</th><th class="p-3 text-right">Acciones</th></tr></thead>
+            <tbody id="table-propietarios" class="divide-y"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- INQUILINOS -->
+      <section id="sec-inquilinos" class="space-y-6 hidden">
+        <div class="flex justify-between items-center bg-white p-4 rounded-2xl border border-zinc-200 shadow-sm">
+          <h3 class="text-lg font-bold text-zinc-900">Directorio de Inquilinos</h3>
+          <button onclick="openModal('modal-inquilino')" class="bg-amber-500 hover:bg-amber-600 text-black font-extrabold px-4 py-2 rounded-xl text-sm"><i class="fa-solid fa-user-plus"></i> + Registrar Inquilino</button>
+        </div>
+        <div class="bg-white rounded-2xl border border-zinc-200 shadow-sm p-6 overflow-x-auto">
+          <table class="w-full text-left text-sm border-collapse">
+            <thead><tr class="bg-zinc-50 text-zinc-500 border-b"><th class="p-3">Nombre</th><th class="p-3">Teléfono</th><th class="p-3">Email</th><th class="p-3">Inmueble</th><th class="p-3">PIN Acceso</th><th class="p-3 text-right">Acciones</th></tr></thead>
+            <tbody id="table-inquilinos" class="divide-y"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- EMPLEADOS / PERSONAL -->
+      <section id="sec-empleados" class="space-y-6 hidden">
+        <div class="flex justify-between items-center bg-white p-4 rounded-2xl border border-zinc-200 shadow-sm">
+          <h3 class="text-lg font-bold text-zinc-900">Personal y Cuadrillas</h3>
+          <button onclick="openModal('modal-empleado')" class="bg-amber-500 hover:bg-amber-600 text-black font-extrabold px-4 py-2 rounded-xl text-sm"><i class="fa-solid fa-user-tie"></i> + Registrar Personal</button>
+        </div>
+        <div class="bg-white rounded-2xl border border-zinc-200 shadow-sm p-6 overflow-x-auto">
+          <table class="w-full text-left text-sm border-collapse">
+            <thead><tr class="bg-zinc-50 text-zinc-500 border-b"><th class="p-3">Nombre</th><th class="p-3">División</th><th class="p-3">Puesto</th><th class="p-3">Teléfono</th><th class="p-3">PIN Acceso</th><th class="p-3 text-right">Acciones</th></tr></thead>
+            <tbody id="table-empleados" class="divide-y"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- EXPEDIENTES -->
+      <section id="sec-expedientes" class="space-y-6 hidden">
+        <div class="flex justify-between items-center bg-white p-4 rounded-2xl border border-zinc-200 shadow-sm">
+          <h3 class="text-lg font-bold text-zinc-900">Expedientes Digitales</h3>
+          <button onclick="openModal('modal-expediente')" class="bg-amber-500 hover:bg-amber-600 text-black font-extrabold px-4 py-2 rounded-xl text-sm">+ Nuevo Expediente</button>
+        </div>
+        <div id="grid-expedientes" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+      </section>
+
+      <!-- COBRANZA -->
+      <section id="sec-cobranza" class="space-y-6 hidden">
+        <div class="flex justify-between items-center bg-white p-4 rounded-2xl border border-zinc-200 shadow-sm">
+          <h3 class="text-lg font-bold text-zinc-900" id="cobranza-header-title">Cobranza y Pagos</h3>
+          <button id="btn-registrar-pago" onclick="openModal('modal-pago')" class="bg-amber-500 hover:bg-amber-600 text-black font-extrabold px-4 py-2 rounded-xl text-sm">+ Registrar Movimiento</button>
+        </div>
+        <div class="bg-white p-6 rounded-2xl border border-zinc-200 shadow-sm overflow-x-auto">
+          <table class="w-full text-left text-sm border-collapse">
+            <thead><tr class="bg-zinc-50 text-zinc-500 border-b"><th class="p-3">Flujo</th><th class="p-3">Fecha</th><th class="p-3">Inmueble</th><th class="p-3">Concepto</th><th class="p-3">Monto</th><th class="p-3">Estatus</th><th class="p-3 text-right">Acciones</th></tr></thead>
+            <tbody id="table-pagos" class="divide-y"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- MANTENIMIENTO -->
+      <section id="sec-mantenimiento" class="space-y-6 hidden">
+        <div class="flex justify-between items-center bg-white p-4 rounded-2xl border border-zinc-200 shadow-sm">
+          <h3 class="text-lg font-bold text-zinc-900">Zenil Soluciones — Tickets</h3>
+          <button onclick="openModal('modal-ticket')" class="bg-amber-500 hover:bg-amber-600 text-black font-extrabold px-4 py-2 rounded-xl text-sm">+ Levantar Reporte</button>
+        </div>
+        <div id="mantenimiento-list" class="space-y-3"></div>
+      </section>
+
+      <!-- CONFIGURACIÓN Y SEGURIDAD -->
+      <section id="sec-configuracion" class="space-y-6 hidden">
+        <div class="bg-white p-6 rounded-3xl border border-zinc-200 shadow-sm space-y-6">
+          <h3 class="text-xl font-extrabold text-zinc-900">Configuración Corporativa y Divisiones</h3>
+          <form onsubmit="saveEmpresaConfig(event)" class="space-y-4 max-w-3xl">
+            <div>
+              <label class="block text-xs font-semibold text-zinc-500 uppercase mb-1">Nombre del Grupo / Marca Paraguas</label>
+              <input type="text" id="cfg-empresa" value="Zenil Grupo Inmobiliario" required class="w-full px-4 py-3 border rounded-xl text-sm font-bold">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-zinc-500 uppercase mb-1">Divisiones y Unidades de Negocio</label>
+              <input type="text" id="cfg-divisiones" value="Zenil Realty, Zenil Soluciones" required class="w-full px-4 py-3 border rounded-xl text-sm">
+              <p class="text-[11px] text-zinc-400 mt-1">Separa con comas las divisiones operativas del grupo.</p>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-zinc-500 uppercase mb-1">Contraseña de Administrador Segura</label>
+              <input type="text" id="cfg-admin-pass" value="Zenil2026*" required class="w-full px-4 py-3 border rounded-xl text-sm font-bold text-amber-700 bg-amber-50">
+              <p class="text-[11px] text-zinc-400 mt-1">Usa esta contraseña junto con el usuario <strong>admin</strong> o <strong>ismael@zenilgrupo.com</strong> para ingresar con privilegios totales.</p>
+            </div>
+            <button type="submit" class="px-6 py-3 bg-black text-amber-400 rounded-xl text-sm font-extrabold shadow-lg">Guardar Cambios de Configuración</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- FINANZAS (solo Administrador) -->
+      <section id="sec-finanzas" class="space-y-6 hidden">
+        <div class="flex flex-wrap justify-between items-center gap-3 bg-white p-4 rounded-2xl border border-zinc-200 shadow-sm">
+          <h3 class="text-lg font-bold text-zinc-900"><i class="fa-solid fa-sack-dollar text-amber-500 mr-2"></i>Finanzas Zenil</h3>
+          <div class="flex items-center gap-3">
+            <label class="text-xs font-bold text-zinc-500">Mes</label>
+            <select id="fin-filtro-mes" onchange="renderFinanzas()" class="px-3 py-2 border rounded-xl text-sm font-bold bg-white"></select>
+            <button onclick="openModal('modal-finanza-extra')" class="bg-black text-amber-400 px-4 py-2 rounded-xl text-xs font-extrabold shadow hover:bg-zinc-900"><i class="fa-solid fa-plus mr-1"></i> Registrar Movimiento Financiero</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+          <div class="bg-white rounded-2xl border border-zinc-200 shadow-sm p-5"><p class="text-xs font-bold text-zinc-500 uppercase">Rentas Cobradas</p><p id="fin-total-entradas" class="text-xl font-extrabold text-zinc-900 mt-1">$0</p></div>
+          <div class="bg-white rounded-2xl border border-zinc-200 shadow-sm p-5"><p class="text-xs font-bold text-zinc-500 uppercase">Liquidado a Dueños</p><p id="fin-total-salidas-duenos" class="text-xl font-extrabold text-zinc-900 mt-1">$0</p></div>
+          <div class="bg-white rounded-2xl border border-zinc-200 shadow-sm p-5"><p class="text-xs font-bold text-zinc-500 uppercase">Suplidos por Cobrar</p><p id="fin-saldo-reembolsos" class="text-xl font-extrabold text-amber-600 mt-1">$0</p></div>
+          <div class="bg-white rounded-2xl border border-zinc-200 shadow-sm p-5"><p class="text-xs font-bold text-zinc-500 uppercase">Gastos Operativos</p><p id="fin-total-gastos" class="text-xl font-extrabold text-red-600 mt-1">$0</p></div>
+          <div class="bg-black rounded-2xl shadow-sm p-5"><p class="text-xs font-bold text-amber-400 uppercase">Ganancia Neta Zenil</p><p id="fin-ganancia-neta" class="text-xl font-extrabold text-white mt-1">$0</p><p id="fin-ganancia-bruta-sub" class="text-[11px] text-zinc-400 mt-1"></p></div>
+        </div>
+        <div class="bg-white rounded-2xl border border-zinc-200 shadow-sm p-6 overflow-x-auto">
+          <h4 class="text-sm font-extrabold text-zinc-900 mb-3">Rentas y liquidaciones</h4>
+          <table class="w-full text-left text-sm border-collapse">
+            <thead><tr class="bg-zinc-50 text-zinc-500 border-b"><th class="p-3">Fecha</th><th class="p-3">Inmueble</th><th class="p-3">Concepto</th><th class="p-3">Renta Bruta</th><th class="p-3">Liquidado Dueño</th><th class="p-3">Mant. Retenido</th><th class="p-3">Comisión Zenil</th></tr></thead>
+            <tbody id="table-finanzas-rentas" class="divide-y"></tbody>
+          </table>
+        </div>
+        <div class="bg-white rounded-2xl border border-zinc-200 shadow-sm p-6 overflow-x-auto">
+          <h4 class="text-sm font-extrabold text-zinc-900 mb-3">Suplidos, reembolsos, ingresos directos y gastos</h4>
+          <table class="w-full text-left text-sm border-collapse">
+            <thead><tr class="bg-zinc-50 text-zinc-500 border-b"><th class="p-3">Fecha</th><th class="p-3">Tipo</th><th class="p-3">Inmueble / Área</th><th class="p-3">Concepto</th><th class="p-3">Monto</th><th class="p-3">Estatus Reembolso</th><th class="p-3 text-right">Acciones</th></tr></thead>
+            <tbody id="table-finanzas-extra" class="divide-y"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="modal-pin-propietario" class="fixed inset-0 bg-black/80 z-[100] hidden flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl my-auto">
+      <div class="flex justify-between items-center border-b pb-3">
+        <h3 class="text-lg font-extrabold text-zinc-900">Cambiar Clave / PIN de Acceso</h3>
+        <button onclick="closeModal('modal-pin-propietario')" class="text-zinc-500 hover:text-black text-xl p-2"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form onsubmit="handleChangeOwnerPin(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-zinc-500 mb-1">PIN Actual</label>
+          <input type="password" id="prop-pin-actual" required placeholder="Ingresa tu PIN actual" class="w-full px-4 py-3 border rounded-xl text-sm font-bold tracking-widest">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-zinc-500 mb-1">Nuevo PIN</label>
+          <input type="password" id="prop-pin-nuevo" required placeholder="Ingresa tu nuevo PIN" class="w-full px-4 py-3 border rounded-xl text-sm font-bold">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-zinc-500 mb-1">Confirmar Nuevo PIN</label>
+          <input type="password" id="prop-pin-confirmar" required placeholder="Confirma tu nuevo PIN" class="w-full px-4 py-3 border rounded-xl text-sm font-bold">
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="closeModal('modal-pin-propietario')" class="w-1/2 py-3 border rounded-xl font-bold text-sm">Cancelar</button>
+          <button type="submit" class="w-1/2 py-3 bg-black text-amber-400 font-extrabold rounded-xl text-sm">Guardar Nuevo PIN</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODALES -->
+  <div id="modal-propiedad" class="fixed inset-0 bg-black/80 z-[100] hidden flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-xl w-full p-6 space-y-4 shadow-2xl my-auto">
+      <div class="flex justify-between items-center border-b pb-3"><h3 class="text-lg font-extrabold">Gestión Propiedad</h3><button onclick="closeModal('modal-propiedad')" class="text-zinc-500 hover:text-black text-xl p-2"><i class="fa-solid fa-xmark"></i></button></div>
+      <form onsubmit="savePropiedad(event)" class="space-y-3">
+        <input type="hidden" id="prop-edit-index" value="-1">
+        <div><label class="block text-xs font-bold text-zinc-500 mb-1">Clave</label><input type="text" id="prop-clave" readonly class="w-full px-4 py-3 bg-zinc-100 border rounded-xl font-bold text-amber-600"></div>
+        <div><label class="block text-xs font-bold text-zinc-500 mb-1">Dirección</label><input type="text" id="prop-titulo" required placeholder="Dirección" class="w-full px-4 py-3 border rounded-xl text-sm"></div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div><label class="block text-xs font-bold text-zinc-500 mb-1">Precio Renta (MXN)</label><input type="number" onwheel="this.blur()" id="prop-precio" required placeholder="12000" class="w-full px-4 py-3 border rounded-xl text-sm"></div>
+          <div><label class="block text-xs font-bold text-zinc-500 mb-1">Cuota Mantenimiento (MXN)</label><input type="number" onwheel="this.blur()" id="prop-mantenimiento" placeholder="0" class="w-full px-4 py-3 border rounded-xl text-sm"></div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-zinc-500 mb-1">Forma de Pago del Mantenimiento</label>
+          <select id="prop-mant-tipo" class="w-full px-4 py-3 border rounded-xl text-sm bg-white">
+            <option value="Incluido en la renta">Incluido en la renta (Se descuenta al propietario)</option>
+            <option value="Pago por separado">Se paga por separado</option>
+          </select>
+        </div>
+        <div><label class="block text-xs font-bold text-zinc-500 mb-1">Estatus</label><select id="prop-estatus" class="w-full px-4 py-3 border rounded-xl text-sm bg-white"><option value="Disponible">Disponible</option><option value="Rentada">Rentada</option></select></div>
+        <div><label class="block text-xs font-bold text-zinc-500 mb-1">División Responsable</label><select id="prop-division" class="w-full px-4 py-3 border rounded-xl text-sm bg-white"><option value="Zenil Realty">Zenil Realty</option><option value="Zenil Soluciones">Zenil Soluciones</option></select></div>
+        <div><label class="block text-xs font-bold text-zinc-500 mb-1">Propietario Asignado</label><select id="prop-propietario" class="w-full px-4 py-3 border rounded-xl text-sm bg-white"></select></div>
+        
+        <!-- FOTOS ACTUALES -->
+        <div>
+          <label class="block text-xs font-bold text-zinc-500 mb-1">Fotos Actuales (Haz clic en la X para eliminar alguna)</label>
+          <div id="edit-photos-preview" class="grid grid-cols-4 gap-2 p-3 bg-zinc-50 rounded-xl border max-h-40 overflow-y-auto"></div>
+        </div>
+
+        <div><label class="block text-xs font-bold text-zinc-500 mb-1">Subir Nuevas Fotos (Puedes seleccionar varias)</label><input type="file" id="prop-files" accept="image/*" multiple class="w-full px-4 py-3 border rounded-xl text-sm bg-zinc-50"></div>
+        <div class="flex gap-2 pt-2"><button type="button" onclick="closeModal('modal-propiedad')" class="w-1/2 py-3 border rounded-xl font-bold text-sm">Cancelar</button><button type="submit" class="w-1/2 py-3 bg-black text-amber-400 font-extrabold rounded-xl text-sm">Guardar</button></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL PROSPECTO -->
+  <div id="modal-prospecto" class="fixed inset-0 bg-black/80 z-[100] hidden flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl my-auto">
+      <div class="flex justify-between items-center border-b pb-3"><h3 class="text-lg font-extrabold">Gestión de Prospecto</h3><button onclick="closeModal('modal-prospecto')" class="text-zinc-500 hover:text-black text-xl p-2"><i class="fa-solid fa-xmark"></i></button></div>
+      <form onsubmit="saveProspecto(event)" class="space-y-3">
+        <input type="hidden" id="pros-edit-index" value="-1">
+        <div><label class="block text-xs font-bold text-zinc-500 mb-1">Nombre Completo</label><input type="text" id="pros-nombre" required placeholder="Nombre del prospecto" class="w-full px-4 py-3 border rounded-xl text-sm"></div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div><label class="block text-xs font-bold text-zinc-500 mb-1">Teléfono</label><input type="text" id="pros-tel" required placeholder="33 1234 5678" class="w-full px-4 py-3 border rounded-xl text-sm"></div>
+          <div><label class="block text-xs font-bold text-zinc-500 mb-1">Correo Electrónico</label><input type="email" id="pros-email" required placeholder="correo@ejemplo.com" class="w-full px-4 py-3 border rounded-xl text-sm"></div>
+        </div>
+        <div><label class="block text-xs font-bold text-zinc-500 mb-1">Propiedad de Interés</label><select id="pros-inmueble" required class="w-full px-4 py-3 border rounded-xl text-sm bg-white"></select></div>
+        <div>
+          <label class="block text-xs font-bold text-zinc-500 mb-1">Origen del Dato</label>
+          <select id="pros-origen" class="w-full px-4 py-3 border rounded-xl text-sm bg-white">
+            <option value="Redes Sociales">Redes Sociales (TikTok / Facebook)</option>
+            <option value="Prospección">Prospección / Embajadores</option>
+            <option value="Página Web">Página Web</option>
+            <option value="WhatsApp">WhatsApp Directo</option>
+            <option value="Recomendación">Recomendación / Referido</option>
+            <option value="Otro">Otro</option>
+          </select>
+        </div>
+        <div><label class="block text-xs font-bold text-zinc-500 mb-1">Presupuesto Aprox. (MXN)</label><input type="number" onwheel="this.blur()" id="pros-presupuesto" required placeholder="12000" class="w-full px-4 py-3 border rounded-xl text-sm"></div>
+        <div><label class="block text-xs font-bold text-zinc-500 mb-1">Estatus del Proceso</label><select id="pros-estatus" class="w-full px-4 py-3 border rounded-xl text-sm bg-white"><option value="Nuevo">Nuevo</option><option value="Contactado">Contactado</option><option value="Cita Agendada">Cita Agendada</option><option value="En Proceso">En Proceso</option><option value="Descartado">Descartado</option></select></div>
+        <div><label class="block text-xs font-bold text-zinc-500 mb-1">Fecha Próximo Seguimiento</label><input type="date" id="pros-fecha-seguimiento" class="w-full px-4 py-3 border rounded-xl text-sm"></div>
+        <div><label class="block text-xs font-bold text-zinc-500 mb-1">Observaciones de Seguimiento (Opcional)</label><textarea id="pros-observaciones" rows="2" placeholder="Ej. Pidió requisitos de renta, confirmar visita..." class="w-full px-4 py-3 border rounded-xl text-sm"></textarea></div>
+        <div class="flex gap-2 pt-2"><button type="button" onclick="closeModal('modal-prospecto')" class="w-1/2 py-3 border rounded-xl font-bold text-sm">Cancelar</button><button type="submit" class="w-1/2 py-3 bg-black text-amber-400 font-extrabold rounded-xl text-sm">Guardar Prospecto</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div id="modal-propietario" class="fixed inset-0 bg-black/80 z-[100] hidden flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl my-auto">
+      <div class="flex justify-between items-center border-b pb-3"><h3 class="text-lg font-extrabold">Gestión Propietario</h3><button onclick="closeModal('modal-propietario')" class="text-zinc-500 hover:text-black text-xl p-2"><i class="fa-solid fa-xmark"></i></button></div>
+      <form onsubmit="savePropietario(event)" class="space-y-3">
+        <input type="hidden" id="pr-edit-index" value="-1">
+        <div><label class="block text-xs font-bold text-zinc-500 mb-1">Nombre Completo</label><input type="text" id="pr-nombre" required placeholder="Nombre" class="w-full px-4 py-3 border rounded-xl text-sm"></div>
+        <div><label class="block text-xs font-bold text-zinc-500 mb-1">Teléfono</label><input type="text" id="pr-tel" required placeholder="33 1234 5678" class="w-full px-4 py-3 border rounded-xl text-sm"></div>
+        <div><label class="block text-xs font-bold text-zinc-500 mb-1">Correo Electrónico</label><input type="email" id="pr-email" required placeholder="correo@ejemplo.com" class="w-full px-4 py-3 border rounded-xl text-sm"></div>
+        <div class="flex gap-2 pt-2"><button type="button" onclick="closeModal('modal-propietario')" class="w-1/2 py-3 border rounded-xl font-bold text-sm">Cancelar</button><button type="submit" class="w-1/2 py-3 bg-black text-amber-400 font-extrabold rounded-xl text-sm">Guardar</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div id="modal-inquilino" class="fixed inset-0 bg-black/80 z-[100] hidden flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl my-auto">
+      <div class="flex justify-between items-center border-b pb-3"><h3 class="text-lg font-extrabold">Gestión Inquilino</h3><button onclick="closeModal('modal-inquilino')" class="text-zinc-500 hover:text-black text-xl p-2"><i class="fa-solid fa-xmark"></i></button></div>
+      <form onsubmit="saveInquilino(event)" class="space-y-3">
+        <input type="hidden" id="iq-edit-index" value="-1">
+        <div><label class="block text-xs font-bold text-zinc-500 mb-1">Nombre Completo</label><input type="text" id="iq-nombre" required placeholder="Nombre" class="w-full px-4 py-3 border rounded-xl text-sm"></div>
+        <div><label class="block text-xs font-bold text-zinc-500 mb-1">Teléfono</label><input type="text" id="iq-tel" required placeholder="33 1234 5678" class="w-full px-4 py-3 border rounded-xl text-sm"></div>
+        <div><label class="block text-xs font-bold text-zinc-500 mb-1">Correo Electrónico</label><input type="email" id="iq-email" required placeholder="correo@ejemplo.com" class="w-full px-4 py-3 border rounded-xl text-sm"></div>
+        <div><label class="block text-xs font-bold text-zinc-500 mb-1">Inmueble Asignado</label><select id="iq-inmueble" required class="w-full px-4 py-3 border rounded-xl text-sm bg-white"></select></div>
+        <div class="flex gap-2 pt-2"><button type="button" onclick="closeModal('modal-inquilino')" class="w-1/2 py-3 border rounded-xl font-bold text-sm">Cancelar</button><button type="submit" class="w-1/2 py-3 bg-black text-amber-400 font-extrabold rounded-xl text-sm">Guardar</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div id="modal-empleado" class="fixed inset-0 bg-black/80 z-[100] hidden flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl my-auto">
+      <div class="flex justify-between items-center border-b pb-3"><h3 class="text-lg font-extrabold">Gestión Personal</h3><button onclick="closeModal('modal-empleado')" class="text-zinc-500 hover:text-black text-xl p-2"><i class="fa-solid fa-xmark"></i></button></div>
+      <form onsubmit="saveEmpleado(event)" class="space-y-3">
+        <input type="hidden" id="emp-edit-index" value="-1">
+        <div><label class="block text-xs font-bold text-zinc-500 mb-1">Nombre</label><input type="text" id="emp-nombre" required placeholder="Ej. Luis Enrique" class="w-full px-4 py-3 border rounded-xl text-sm"></div>
+        <div><label class="block text-xs font-bold text-zinc-500 mb-1">Correo Electrónico (Para Login)</label><input type="email" id="emp-email" placeholder="personal@zenilgrupo.com" class="w-full px-4 py-3 border rounded-xl text-sm"></div>
+        <div><label class="block text-xs font-bold text-zinc-500 mb-1">División</label><select id="emp-division" class="w-full px-4 py-3 border rounded-xl text-sm bg-white"><option value="Zenil Soluciones">Zenil Soluciones</option><option value="Zenil Realty">Zenil Realty</option></select></div>
+        <div><label class="block text-xs font-bold text-zinc-500 mb-1">Puesto</label><input type="text" id="emp-puesto" required placeholder="Técnico / Asesor / Gestor" class="w-full px-4 py-3 border rounded-xl text-sm"></div>
+        <div><label class="block text-xs font-bold text-zinc-500 mb-1">Teléfono</label><input type="text" id="emp-tel" required placeholder="33 1234 5678" class="w-full px-4 py-3 border rounded-xl text-sm"></div>
+        <div class="flex gap-2 pt-2"><button type="button" onclick="closeModal('modal-empleado')" class="w-1/2 py-3 border rounded-xl font-bold text-sm">Cancelar</button><button type="submit" class="w-1/2 py-3 bg-black text-amber-400 font-extrabold rounded-xl text-sm">Guardar</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div id="modal-expediente" class="fixed inset-0 bg-black/80 z-[100] hidden flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl my-auto">
+      <div class="flex justify-between items-center border-b pb-3"><h3 class="text-lg font-extrabold">Nuevo Expediente Digital</h3><button onclick="closeModal('modal-expediente')" class="text-zinc-500 hover:text-black text-xl p-2"><i class="fa-solid fa-xmark"></i></button></div>
+      <form onsubmit="saveExpediente(event)" class="space-y-3">
+        <div><label class="block text-xs font-bold text-zinc-500 mb-1">Título del Expediente</label><input type="text" id="exp-titulo" required placeholder="Contrato / INE / Póliza / Aval" class="w-full px-4 py-3 border rounded-xl text-sm"></div>
+        <div><label class="block text-xs font-bold text-zinc-500 mb-1">Inmueble</label><select id="exp-inmueble" required class="w-full px-4 py-3 border rounded-xl text-sm bg-white"></select></div>
+        <div><label class="block text-xs font-bold text-zinc-500 mb-1">Subir Documentos (Puedes seleccionar varios archivos)</label><input type="file" id="exp-files" multiple class="w-full px-4 py-3 border rounded-xl text-sm bg-zinc-50"></div>
+        <div class="flex gap-2 pt-2"><button type="button" onclick="closeModal('modal-expediente')" class="w-1/2 py-3 border rounded-xl font-bold text-sm">Cancelar</button><button type="submit" class="w-1/2 py-3 bg-black text-amber-400 font-extrabold rounded-xl text-sm">Guardar</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div id="modal-ticket" class="fixed inset-0 bg-black/80 z-[100] hidden flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl my-auto">
+      <div class="flex justify-between items-center border-b pb-3"><h3 class="text-lg font-extrabold">Levantar Reporte (Soluciones)</h3><button onclick="closeModal('modal-ticket')" class="text-zinc-500 hover:text-black text-xl p-2"><i class="fa-solid fa-xmark"></i></button></div>
+      <form onsubmit="saveTicket(event)" class="space-y-3">
+        <div><label class="block text-xs font-bold text-zinc-500 mb-1">Inmueble</label><select id="ticket-inmueble" required class="w-full px-4 py-3 border rounded-xl text-sm bg-white"></select></div>
+        <div><label class="block text-xs font-bold text-zinc-500 mb-1">Descripción del Trabajo / Problema</label><textarea id="ticket-desc" required rows="3" placeholder="Fuga de agua, instalación de bomba..." class="w-full px-4 py-3 border rounded-xl text-sm"></textarea></div>
+        <div><label class="block text-xs font-bold text-zinc-500 mb-1">Evidencia Fotográfica (Varias fotos)</label><input type="file" id="ticket-files" accept="image/*" multiple class="w-full px-4 py-3 border rounded-xl text-sm bg-zinc-50"></div>
+        <div class="flex gap-2 pt-2"><button type="button" onclick="closeModal('modal-ticket')" class="w-1/2 py-3 border rounded-xl font-bold text-sm">Cancelar</button><button type="submit" class="w-1/2 py-3 bg-black text-amber-400 font-extrabold rounded-xl text-sm">Enviar Reporte</button></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL DE PAGO / LIQUIDACIÓN -->
+  <div id="modal-pago" class="fixed inset-0 bg-black/80 z-[100] hidden flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl my-auto">
+      <div class="flex justify-between items-center border-b pb-3"><h3 class="text-lg font-extrabold">Registrar Movimiento / Pago</h3><button onclick="closeModal('modal-pago')" class="text-zinc-500 hover:text-black text-xl p-2"><i class="fa-solid fa-xmark"></i></button></div>
+      <form onsubmit="savePago(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-zinc-500 mb-1">Tipo de Flujo</label>
+          <select id="pago-flujo" onchange="toggleComisionFields()" class="w-full px-4 py-3 border rounded-xl text-sm bg-white">
+            <option value="Entrada">Entrada (Renta / Ingreso)</option>
+            <option value="Salida">Salida (Liquidación Propietario)</option>
+          </select>
+        </div>
+        <div><label class="block text-xs font-bold text-zinc-500 mb-1">Fecha</label><input type="date" id="pago-fecha" required class="w-full px-4 py-3 border rounded-xl text-sm"></div>
+        <div>
+          <label class="block text-xs font-bold text-zinc-500 mb-1">Inmueble</label>
+          <select id="pago-inmueble" onchange="onPagoInmuebleChange()" required class="w-full px-4 py-3 border rounded-xl text-sm bg-white"></select>
+        </div>
+        <div><label class="block text-xs font-bold text-zinc-500 mb-1">Concepto</label><input type="text" id="pago-concepto" required placeholder="Renta mes de Noviembre o Liquidación Propietario" class="w-full px-4 py-3 border rounded-xl text-sm"></div>
+        <div><label class="block text-xs font-bold text-zinc-500 mb-1">Monto Total Renta / Operación (MXN)</label><input type="number" onwheel="this.blur()" id="pago-monto" oninput="calcularNetoPropietario()" required placeholder="12000" class="w-full px-4 py-3 border rounded-xl text-sm"></div>
+        
+        <!-- COMISIÓN Y MANTENIMIENTO -->
+        <div id="comision-container" class="hidden space-y-3 p-4 bg-amber-50 rounded-2xl border border-amber-200">
+          <p class="text-xs font-bold text-amber-800">Desglose de Administración Zenil Realty</p>
+          <div>
+            <label class="block text-xs font-bold text-zinc-600 mb-1">Comisión de Administración (%)</label>
+            <input type="number" onwheel="this.blur()" id="pago-comision-pct" placeholder="10" value="10" oninput="calcularNetoPropietario()" class="w-full px-3 py-2 border rounded-xl text-sm bg-white">
+          </div>
+          <div id="pago-mantenimiento-info" class="text-xs text-zinc-600 font-medium hidden">
+            Cuota Mantenimiento a descontar: <span id="pago-mant-val" class="font-bold text-zinc-900">$0.00 MXN</span> (Incluido en renta)
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-zinc-600 mb-1">Monto Neto a Entregar al Propietario (MXN)</label>
+            <input type="number" id="pago-neto-prop" readonly class="w-full px-3 py-2 bg-white border rounded-xl font-extrabold text-amber-700 text-sm">
+          </div>
+        </div>
+
+        <div><label class="block text-xs font-bold text-zinc-500 mb-1">Estatus</label><select id="pago-estatus" class="w-full px-4 py-3 border rounded-xl text-sm bg-white"><option value="Pagado">Pagado</option><option value="Pendiente">Pendiente</option></select></div>
+        <div class="flex gap-2 pt-2"><button type="button" onclick="closeModal('modal-pago')" class="w-1/2 py-3 border rounded-xl font-bold text-sm">Cancelar</button><button type="submit" class="w-1/2 py-3 bg-black text-amber-400 font-extrabold rounded-xl text-sm">Guardar Movimiento</button></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL DE RECIBO / COMPROBANTE OFICIAL -->
+  <div id="modal-recibo" class="fixed inset-0 bg-black/80 z-[200] hidden flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-8 space-y-6 shadow-2xl my-auto relative">
+      <div id="recibo-content" class="space-y-6 text-zinc-800">
+        <div class="flex justify-between items-center border-b pb-4">
+          <div>
+            <h3 class="text-xl font-extrabold text-black" id="rec-empresa-titulo">Zenil Grupo Inmobiliario</h3>
+            <p class="text-xs text-zinc-500" id="rec-subtitulo-tipo">Comprobante Oficial de Operación</p>
+          </div>
+          <div class="text-right">
+            <span id="rec-tipo" class="px-3 py-1 bg-amber-100 text-amber-800 font-extrabold text-xs rounded-full">ENTRADA</span>
+            <p class="text-xs text-zinc-400 mt-1" id="rec-fecha">Fecha: --/--/----</p>
+          </div>
+        </div>
+        <div class="space-y-3 text-sm">
+          <div class="flex justify-between py-2 border-b border-zinc-100">
+            <span class="text-zinc-500 font-medium">Inmueble:</span>
+            <span class="font-bold text-amber-600" id="rec-inmueble">ZR-001</span>
+          </div>
+          <div class="flex justify-between py-2 border-b border-zinc-100">
+            <span class="text-zinc-500 font-medium">Concepto:</span>
+            <span class="font-bold text-zinc-800 text-right" id="rec-concepto">Renta mes de Noviembre</span>
+          </div>
+          <div class="flex justify-between py-2 border-b border-zinc-100">
+            <span class="text-zinc-500 font-medium">Estatus:</span>
+            <span class="font-bold text-emerald-600" id="rec-estatus">Pagado</span>
+          </div>
+
+          <!-- DESGLOSE DE ADMINISTRACIÓN -->
+          <div id="recibo-desglose-admin" class="hidden space-y-2 py-3 px-4 bg-amber-50 rounded-2xl border border-amber-200 mt-2">
+            <div class="flex justify-between text-xs font-bold text-zinc-600">
+              <span>Monto Total Cobrado (Renta):</span>
+              <span id="rec-monto-bruto">$0.00 MXN</span>
+            </div>
+            <div class="flex justify-between text-xs font-bold text-rose-600">
+              <span id="rec-label-comision">Comisión Administración Zenil Realty:</span>
+              <span id="rec-comision-val">-$0.00 MXN</span>
+            </div>
+            <div id="recibo-recibo-mant-row" class="flex justify-between text-xs font-bold text-rose-600 hidden">
+              <span id="rec-label-mant">Cuota Mantenimiento (Incluido):</span>
+              <span id="rec-mant-val">-$0.00 MXN</span>
+            </div>
+            <div class="flex justify-between text-sm font-extrabold text-amber-900 border-t border-amber-200 pt-2 mt-1">
+              <span>Neto Liquidado al Propietario:</span>
+              <span id="rec-neto-prop">$0.00 MXN</span>
+            </div>
+          </div>
+
+          <div id="recibo-monto-simple" class="flex justify-between py-3 bg-zinc-50 px-4 rounded-xl mt-4">
+            <span class="text-base font-bold text-zinc-700">Monto del Pago:</span>
+            <span class="text-xl font-extrabold text-black" id="rec-monto">$0.00 MXN</span>
+          </div>
+        </div>
+        <div class="text-center pt-4 border-t text-xs text-zinc-400">
+          <p>Este documento es un comprobante digital emitido por el sistema de gestión de Zenil Grupo.</p>
+          <p class="font-bold text-zinc-600 mt-1">Guadalajara, Jalisco, México</p>
+        </div>
+      </div>
+      <div class="flex gap-3 pt-4 border-t no-print">
+        <button type="button" onclick="closeModal('modal-recibo')" class="w-1/2 py-3 border rounded-xl font-bold text-sm">Cerrar</button>
+        <button type="button" onclick="window.print()" class="w-1/2 py-3 bg-amber-500 hover:bg-amber-600 text-black font-extrabold rounded-xl text-sm shadow"><i class="fa-solid fa-print mr-1"></i> Imprimir / PDF</button>
+      </div>
+    </div>
+  </div>
+
+<!-- MODAL PROPIEDAD EN VENTA -->
+<div id="modal-venta-propiedad" class="fixed inset-0 bg-black/80 z-[100] hidden flex items-center justify-center p-4 overflow-y-auto">
+  <div class="bg-white rounded-3xl max-w-2xl w-full p-6 space-y-4 shadow-2xl my-auto">
+    <div class="flex justify-between items-center border-b pb-3">
+      <h3 id="titulo-modal-venta" class="text-lg font-extrabold text-zinc-900">Nueva Propiedad en Venta</h3>
+      <button onclick="closeModal('modal-venta-propiedad')" class="text-zinc-500 hover:text-black text-xl p-2"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <form onsubmit="saveVentaPropiedad(event)" class="space-y-4">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-bold text-zinc-500 mb-1">Clave</label>
+          <input type="text" id="venta-prop-clave" readonly class="w-full px-4 py-3 border rounded-xl text-sm bg-zinc-100 font-bold">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-zinc-500 mb-1">Título / Desarrollo</label>
+          <input type="text" id="venta-prop-titulo" required placeholder="Ej. Zaynya, Puerta Ka'an, Konexto Guadalajara" class="w-full px-4 py-3 border rounded-xl text-sm font-bold">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-zinc-500 mb-1">País / Plaza</label>
+          <input type="text" id="venta-prop-pais" required placeholder="Ej. México - Riviera Maya" class="w-full px-4 py-3 border rounded-xl text-sm">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-zinc-500 mb-1">Precio</label>
+          <input type="number" onwheel="this.blur()" id="venta-prop-precio" required placeholder="Ej. 4500000" class="w-full px-4 py-3 border rounded-xl text-sm font-bold">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-zinc-500 mb-1">Moneda</label>
+          <select id="venta-prop-moneda" required class="w-full px-4 py-3 border rounded-xl text-sm bg-white">
+            <option value="MXN">MXN — Pesos mexicanos</option>
+            <option value="USD">USD — Dólares</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-zinc-500 mb-1">Estatus</label>
+          <select id="venta-prop-estatus" class="w-full px-4 py-3 border rounded-xl text-sm bg-white">
+            <option value="Disponible">Disponible</option>
+            <option value="En Negociación">En Negociación</option>
+            <option value="Apartada">Apartada</option>
+            <option value="Vendida">Vendida</option>
+            <option value="Cancelada">Cancelada</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-zinc-500 mb-1">Origen</label>
+          <select id="venta-prop-origen" class="w-full px-4 py-3 border rounded-xl text-sm bg-white">
+            <option value="Embajadores">Embajadores</option>
+            <option value="Redes Sociales">Redes Sociales (TikTok / Facebook)</option>
+            <option value="Página Web">Página Web</option>
+            <option value="Recomendación">Recomendación / Referido</option>
+            <option value="Otro">Otro</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-zinc-500 mb-1">Comisión % (Opcional)</label>
+          <input type="number" onwheel="this.blur()" id="venta-prop-comision" step="0.1" placeholder="Ej. 3" class="w-full px-4 py-3 border rounded-xl text-sm">
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-zinc-500 mb-1">Descripción</label>
+        <textarea id="venta-prop-descripcion" rows="3" placeholder="Descripción breve de la propiedad" class="w-full px-4 py-3 border rounded-xl text-sm"></textarea>
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-zinc-500 mb-1">Fotos de la propiedad</label>
+        <input type="file" id="venta-prop-fotos" accept="image/*" multiple class="w-full px-4 py-3 border rounded-xl text-sm bg-white">
+        <div id="venta-edit-photos" class="grid grid-cols-3 sm:grid-cols-4 gap-2 mt-2"></div>
+      </div>
+      <div class="flex gap-2 pt-2">
+        <button type="button" onclick="closeModal('modal-venta-propiedad')" class="w-1/2 py-3 border rounded-xl font-bold text-sm">Cancelar</button>
+        <button type="submit" class="w-1/2 py-3 bg-black text-amber-400 font-extrabold rounded-xl text-sm">Guardar Propiedad</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL PROSPECTO VENTA -->
+<div id="modal-venta-prospecto" class="fixed inset-0 bg-black/80 z-[100] hidden flex items-center justify-center p-4 overflow-y-auto">
+  <div class="bg-white rounded-3xl max-w-2xl w-full p-6 space-y-4 shadow-2xl my-auto">
+    <div class="flex justify-between items-center border-b pb-3">
+      <h3 id="titulo-modal-venta-prospecto" class="text-lg font-extrabold text-zinc-900">Nuevo Prospecto de Venta</h3>
+      <button onclick="closeModal('modal-venta-prospecto')" class="text-zinc-500 hover:text-black text-xl p-2"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <form onsubmit="saveVentaProspecto(event)" class="space-y-4">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-bold text-zinc-500 mb-1">Nombre</label>
+          <input type="text" id="venta-pros-nombre" required placeholder="Nombre del prospecto" class="w-full px-4 py-3 border rounded-xl text-sm font-bold">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-zinc-500 mb-1">Teléfono</label>
+          <input type="text" id="venta-pros-tel" required placeholder="Teléfono / WhatsApp" class="w-full px-4 py-3 border rounded-xl text-sm">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-zinc-500 mb-1">Email</label>
+          <input type="email" id="venta-pros-email" placeholder="correo@ejemplo.com" class="w-full px-4 py-3 border rounded-xl text-sm">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-zinc-500 mb-1">Propiedad de Interés</label>
+          <select id="venta-pros-inmueble" required class="w-full px-4 py-3 border rounded-xl text-sm bg-white"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-zinc-500 mb-1">Presupuesto</label>
+          <input type="number" onwheel="this.blur()" id="venta-pros-presupuesto" required placeholder="Ej. 4500000" class="w-full px-4 py-3 border rounded-xl text-sm font-bold">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-zinc-500 mb-1">Moneda</label>
+          <select id="venta-pros-moneda" required class="w-full px-4 py-3 border rounded-xl text-sm bg-white">
+            <option value="MXN">MXN — Pesos mexicanos</option>
+            <option value="USD">USD — Dólares</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-zinc-500 mb-1">Forma de Pago</label>
+          <select id="venta-pros-pago" class="w-full px-4 py-3 border rounded-xl text-sm bg-white">
+            <option value="Contado">Contado</option>
+            <option value="Crédito Hipotecario">Crédito Hipotecario</option>
+            <option value="Crédito Infonavit">Crédito Infonavit</option>
+            <option value="Crédito Bancario">Crédito Bancario</option>
+            <option value="Otro">Otro</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-zinc-500 mb-1">Estatus</label>
+          <select id="venta-pros-estatus" class="w-full px-4 py-3 border rounded-xl text-sm bg-white">
+            <option value="Nuevo">Nuevo</option>
+            <option value="Contactado">Contactado</option>
+            <option value="Cita Agendada">Cita Agendada</option>
+            <option value="En Proceso">En Proceso</option>
+            <option value="Cierre">Cierre</option>
+            <option value="Descartado">Descartado</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-zinc-500 mb-1">Origen del Dato</label>
+          <select id="venta-pros-origen" class="w-full px-4 py-3 border rounded-xl text-sm bg-white">
+            <option value="Redes Sociales">Redes Sociales (TikTok / Facebook)</option>
+            <option value="Embajadores">Embajadores</option>
+            <option value="Página Web">Página Web</option>
+            <option value="Recomendación">Recomendación / Referido</option>
+            <option value="Otro">Otro</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-zinc-500 mb-1">Comisión % (Opcional)</label>
+          <input type="number" onwheel="this.blur()" id="venta-pros-comision" step="0.1" placeholder="Ej. 3" class="w-full px-4 py-3 border rounded-xl text-sm">
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-zinc-500 mb-1">Fecha de Próximo Seguimiento</label>
+        <input type="date" id="venta-pros-fecha-seguimiento" class="w-full px-4 py-3 border rounded-xl text-sm">
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-zinc-500 mb-1">Observaciones de Seguimiento</label>
+        <textarea id="venta-pros-observaciones" rows="2" placeholder="Notas del seguimiento" class="w-full px-4 py-3 border rounded-xl text-sm"></textarea>
+      </div>
+      <div class="flex gap-2 pt-2">
+        <button type="button" onclick="closeModal('modal-venta-prospecto')" class="w-1/2 py-3 border rounded-xl font-bold text-sm">Cancelar</button>
+        <button type="submit" class="w-1/2 py-3 bg-black text-amber-400 font-extrabold rounded-xl text-sm">Guardar Prospecto</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- VISOR DE GALERÍA (VENTAS) -->
+<div id="modal-visor-venta" class="fixed inset-0 bg-black/90 z-[120] hidden flex flex-col items-center justify-center p-4">
+  <div class="w-full max-w-3xl flex justify-between items-center mb-3">
+    <h3 id="visor-venta-titulo" class="text-white font-extrabold text-lg"></h3>
+    <button onclick="closeModal('modal-visor-venta')" class="text-white hover:text-amber-400 text-2xl p-2"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+  <img id="visor-venta-img" src="" alt="Foto de la propiedad" class="max-w-full max-h-[75vh] object-contain rounded-2xl shadow-2xl">
+  <div class="flex items-center gap-3 mt-4">
+    <button id="visor-venta-prev" class="px-4 py-2 bg-white text-black rounded-xl font-bold text-sm">‹ Anterior</button>
+    <span id="visor-venta-contador" class="text-white text-sm font-bold"></span>
+    <button id="visor-venta-next" class="px-4 py-2 bg-white text-black rounded-xl font-bold text-sm">Siguiente ›</button>
+  </div>
+</div>
+
+<div id="modal-finanza-extra" class="fixed inset-0 bg-black/80 z-[100] hidden flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl my-auto">
+      <div class="flex justify-between items-center border-b pb-3">
+        <h3 class="text-lg font-extrabold text-zinc-900">Registrar Movimiento Financiero</h3>
+        <button onclick="closeModal('modal-finanza-extra')" class="text-zinc-500 hover:text-black text-xl p-2"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form onsubmit="saveFinanzaExtra(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-zinc-500 mb-1">Tipo de Movimiento</label>
+          <select id="fin-extra-tipo" onchange="toggleFinExtraFields()" class="w-full px-4 py-3 border rounded-xl text-sm bg-white">
+            <option value="Suplido Propietario">Salida: Pago Luz / Agua / Mant. (Por cuenta del dueño)</option>
+            <option value="Reembolso Propietario">Entrada: Reembolso de Propietario (Luz / Mant.)</option>
+            <option value="Ingreso Directo 100%">Entrada: Primer Mes 100% / Comisión Venta / Soluciones</option>
+            <option value="Gasto Operativo">Salida: Gasto Operativo Zenil Grupo (Ads, Gasolina, etc.)</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="block text-xs font-bold text-zinc-500 mb-1">Fecha</label><input type="date" id="fin-extra-fecha" required class="w-full px-4 py-3 border rounded-xl text-sm"></div>
+          <div><label class="block text-xs font-bold text-zinc-500 mb-1">Monto (MXN)</label><input type="number" step="0.01" min="0" onwheel="this.blur()" id="fin-extra-monto" required placeholder="0.00" class="w-full px-4 py-3 border rounded-xl text-sm"></div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-zinc-500 mb-1">Inmueble / Área</label>
+          <select id="fin-extra-inmueble" class="w-full px-4 py-3 border rounded-xl text-sm bg-white"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-zinc-500 mb-1">Concepto</label>
+          <input type="text" id="fin-extra-concepto" required placeholder="Ej. Recibo luz CFE ZR-002 / Primer mes renta ZR-001" class="w-full px-4 py-3 border rounded-xl text-sm">
+        </div>
+        <div id="fin-extra-reembolso-wrap">
+          <label class="block text-xs font-bold text-zinc-500 mb-1">Estatus de Reembolso</label>
+          <select id="fin-extra-estado" class="w-full px-4 py-3 border rounded-xl text-sm bg-white">
+            <option value="Pendiente de reembolso">Pendiente de reembolso</option>
+            <option value="Reembolsado">Reembolsado</option>
+          </select>
+        </div>
+        <div class="flex gap-3 pt-2">
+          <button type="button" onclick="closeModal('modal-finanza-extra')" class="w-1/2 py-3 border rounded-xl font-bold text-sm">Cancelar</button>
+          <button type="submit" class="w-1/2 py-3 bg-black text-amber-400 rounded-xl font-extrabold text-sm">Guardar Movimiento</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- SCRIPT -->
+  <script>
+    const SUPABASE_URL = 'https://molaczplmyhdiacjtzwf.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_wltRRhvR1fBnW039WqOpwA_IhXBvvdp';
+    let supabaseClient = null;
+    try {
+      supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    } catch(e) { console.log("Supabase init error:", e); }
+
+    let currentUser = null;
+    let currentEditPhotos = [];
+    let dataCache = { 
+      propiedades: [], 
+      prospectos: [],
+      propiedadesVenta: [],
+      prospectosVenta: [],
+      propietarios: [], 
+      inquilinos: [], 
+      empleados: [], 
+      expedientes: [], 
+      tickets: [], 
+      pagos: [], 
+      finanzasExtra: [],
+      empresaConfig: { 
+        empresa: 'Zenil Grupo Inmobiliario', 
+        divisiones: 'Zenil Realty, Zenil Soluciones', 
+        adminPass: 'Zenil2026*' 
+      } 
+    };
+
+    async function loadFromCloud() {
+      const local = localStorage.getItem('zenil_store_data');
+      if (local) {
+        try { loadPayload(JSON.parse(local)); } catch(e) {}
+      }
+
+      if (!supabaseClient) return;
+      try {
+        const { data, error } = await supabaseClient.from('zenil_store').select('*').eq('id', 1).single();
+        if (!error && data && data.payload) {
+          loadPayload(data.payload);
+          localStorage.setItem('zenil_store_data', JSON.stringify(data.payload));
+        }
+      } catch(e) { console.log("Cloud sync fallback active:", e); }
+    }
+
+    async function saveToCloud() {
+      localStorage.setItem('zenil_store_data', JSON.stringify(dataCache));
+
+      if (!supabaseClient) return;
+      try {
+        await supabaseClient.from('zenil_store').upsert({ id: 1, payload: dataCache });
+      } catch(e) { console.log("Cloud save error (stored locally):", e); }
+    }
+
+    function loadPayload(p) {
+      dataCache.propiedades = p.propiedades || [];
+      dataCache.prospectos = p.prospectos || [];
+      dataCache.propiedadesVenta = p.propiedadesVenta || [];
+      dataCache.prospectosVenta = p.prospectosVenta || [];
+      dataCache.propietarios = p.propietarios || [];
+      dataCache.inquilinos = p.inquilinos || [];
+      dataCache.empleados = p.empleados || [];
+      dataCache.expedientes = p.expedientes || [];
+      dataCache.tickets = p.tickets || [];
+      dataCache.pagos = p.pagos || [];
+      dataCache.finanzasExtra = p.finanzasExtra || [];
+      if (p.empresaConfig) {
+        dataCache.empresaConfig = {
+          empresa: p.empresaConfig.empresa || 'Zenil Grupo Inmobiliario',
+          divisiones: p.empresaConfig.divisiones || 'Zenil Realty, Zenil Soluciones',
+          adminPass: p.empresaConfig.adminPass || 'Zenil2026*'
+        };
+      }
+
+      dataCache.pagos.forEach(pg => {
+        if (!pg.propietarioEmail && pg.inmueble) {
+          const prop = dataCache.propiedades.find(prop => prop.clave === pg.inmueble);
+          if (prop && prop.propietarioEmail) {
+            pg.propietarioEmail = prop.propietarioEmail;
+          }
+        }
+      });
+    }
+
+    function normalizeStr(str) {
+      return (str || '').normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+    }
+
+    function getPropietarioPropiedades(user) {
+      if (!user || user.role !== 'propietario') return dataCache.propiedades;
+      const userEmail = normalizeStr(user.email);
+      const userNorm = normalizeStr(user.name);
+      
+      return dataCache.propiedades.filter(p => {
+        const pEmail = normalizeStr(p.propietarioEmail);
+        const pName = normalizeStr(p.propietario);
+        if (pEmail && userEmail) return pEmail === userEmail;
+        return pName === userNorm;
+      });
+    }
+
+    async function readFilesAsBase64(fileInputId) {
+      const input = document.getElementById(fileInputId);
+      if (!input || !input.files || input.files.length === 0) return [];
+      const promises = Array.from(input.files).map(file => {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve({ name: file.name, url: reader.result });
+          reader.onerror = error => reject(error);
+          reader.readAsDataURL(file);
+        });
+      });
+      return await Promise.all(promises);
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      await loadFromCloud();
+      refreshAllViews();
+    });
+
+    function toggleMobileMenu() {
+      document.getElementById('mobile-menu-drawer').classList.toggle('hidden');
+    }
+
+    function toggleComisionFields() {
+      const flujo = document.getElementById('pago-flujo').value;
+      const container = document.getElementById('comision-container');
+      if (flujo === 'Salida') {
+        container.classList.remove('hidden');
+        onPagoInmuebleChange();
+      } else {
+        container.classList.add('hidden');
+      }
+    }
+
+    function onPagoInmuebleChange() {
+      const inmuebleClave = document.getElementById('pago-inmueble').value;
+      const prop = dataCache.propiedades.find(p => p.clave === inmuebleClave);
+      const mantInfo = document.getElementById('pago-mantenimiento-info');
+      
+      if (prop && prop.mantenimiento && parseFloat(prop.mantenimiento) > 0 && prop.mantTipo === 'Incluido en la renta') {
+        mantInfo.classList.remove('hidden');
+        document.getElementById('pago-mant-val').innerText = '$' + Number(prop.mantenimiento).toLocaleString() + ' MXN';
+        if (!document.getElementById('pago-monto').value && prop.precio) {
+          document.getElementById('pago-monto').value = prop.precio;
+        }
+      } else {
+        mantInfo.classList.add('hidden');
+      }
+      calcularNetoPropietario();
+    }
+
+    function calcularNetoPropietario() {
+      const montoTotal = parseFloat(document.getElementById('pago-monto').value) || 0;
+      const pct = parseFloat(document.getElementById('pago-comision-pct').value) || 0;
+      const comision = (montoTotal * pct) / 100;
+      
+      const inmuebleClave = document.getElementById('pago-inmueble').value;
+      const prop = dataCache.propiedades.find(p => p.clave === inmuebleClave);
+      let mantenimientoMonto = 0;
+      
+      if (prop && prop.mantenimiento && parseFloat(prop.mantenimiento) > 0 && prop.mantTipo === 'Incluido en la renta') {
+        mantenimientoMonto = parseFloat(prop.mantenimiento) || 0;
+      }
+
+      const neto = montoTotal - comision - mantenimientoMonto;
+      document.getElementById('pago-neto-prop').value = neto.toFixed(2);
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      await loadFromCloud();
+
+      const u = document.getElementById('login-user').value.trim().toLowerCase();
+      const p = document.getElementById('login-pass').value.trim();
+
+      const adminPasswordActual = (dataCache.empresaConfig && dataCache.empresaConfig.adminPass) ? dataCache.empresaConfig.adminPass : 'Zenil2026*';
+
+      if ((u === 'admin' || u === 'ismael@zenilgrupo.com') && p === adminPasswordActual) {
+        currentUser = { role: 'admin', name: 'Ismael Ávalos (Lobo)' };
+      } else {
+        const empEncontrado = dataCache.empleados.find(emp => {
+          const emailMatch = emp.email && emp.email.toLowerCase() === u;
+          const nameMatch = emp.nombre && normalizeStr(emp.nombre).includes(normalizeStr(u));
+          return (emailMatch || nameMatch) && String(emp.pin) === p;
+        });
+
+        const propEncontrado = dataCache.propietarios.find(pr => {
+          const emailMatch = pr.email && pr.email.toLowerCase() === u;
+          const nameMatch = pr.nombre && normalizeStr(pr.nombre).includes(normalizeStr(u));
+          return (emailMatch || nameMatch) && String(pr.pin) === p;
+        });
+
+        const inqEncontrado = dataCache.inquilinos.find(iq => {
+          const emailMatch = iq.email && iq.email.toLowerCase() === u;
+          const nameMatch = iq.nombre && normalizeStr(iq.nombre).includes(normalizeStr(u));
+          return (emailMatch || nameMatch) && String(iq.pin) === p;
+        });
+
+        if (empEncontrado) {
+          currentUser = { role: 'operador', name: empEncontrado.nombre, email: empEncontrado.email || '' };
+        } else if (propEncontrado) {
+          currentUser = { role: 'propietario', name: propEncontrado.nombre, email: propEncontrado.email };
+        } else if (inqEncontrado) {
+          currentUser = { role: 'inquilino', name: inqEncontrado.nombre, email: inqEncontrado.email || '', inmueble: inqEncontrado.inmueble };
+        } else {
+          alert("Usuario, correo o PIN incorrectos.");
+          return;
+        }
+      }
+
+      document.getElementById('view-login').classList.add('hidden');
+      document.getElementById('view-app').classList.remove('hidden');
+      document.getElementById('user-badge').innerText = currentUser.name;
+      setupMenu();
+      refreshAllViews();
+    }
+
+    function setupMenu() {
+      const nav = document.getElementById('nav-menu');
+      const navMobile = document.getElementById('nav-menu-mobile');
+      let menuHtml = '';
+
+      if (currentUser.role === 'admin') {
+        document.getElementById('user-role-subtitle').innerText = 'Administrador General';
+        menuHtml = `
+          <button onclick="showSection('dashboard'); toggleMobileMenu();" class="w-full text-left px-4 py-3 rounded-xl font-bold text-amber-400 bg-zinc-900"><i class="fa-solid fa-chart-pie mr-2"></i> Dashboard</button>
+          <button onclick="showSection('propiedades'); toggleMobileMenu();" class="w-full text-left px-4 py-3 rounded-xl font-bold text-zinc-300 hover:bg-zinc-900"><i class="fa-solid fa-building mr-2"></i> Propiedades</button>
+          <button onclick="showSection('prospectos'); toggleMobileMenu();" class="w-full text-left px-4 py-3 rounded-xl font-bold text-zinc-300 hover:bg-zinc-900"><i class="fa-solid fa-users-viewfinder mr-2"></i> Prospectos</button>
+          <button onclick="showSection('galeria-ventas'); toggleMobileMenu();" class="w-full text-left px-4 py-3 rounded-xl font-bold text-zinc-300 hover:bg-zinc-900"><i class="fa-solid fa-images mr-2"></i> Galería Ventas</button>
+          <button onclick="showSection('ventas'); toggleMobileMenu();" class="w-full text-left px-4 py-3 rounded-xl font-bold text-zinc-300 hover:bg-zinc-900"><i class="fa-solid fa-handshake mr-2"></i> CRM Ventas</button>
+          <button onclick="showSection('propietarios'); toggleMobileMenu();" class="w-full text-left px-4 py-3 rounded-xl font-bold text-zinc-300 hover:bg-zinc-900"><i class="fa-solid fa-user-tie mr-2"></i> Propietarios</button>
+          <button onclick="showSection('inquilinos'); toggleMobileMenu();" class="w-full text-left px-4 py-3 rounded-xl font-bold text-zinc-300 hover:bg-zinc-900"><i class="fa-solid fa-people-roof mr-2"></i> Inquilinos</button>
+          <button onclick="showSection('empleados'); toggleMobileMenu();" class="w-full text-left px-4 py-3 rounded-xl font-bold text-zinc-300 hover:bg-zinc-900"><i class="fa-solid fa-users-gear mr-2"></i> Personal</button>
+          <button onclick="showSection('expedientes'); toggleMobileMenu();" class="w-full text-left px-4 py-3 rounded-xl font-bold text-zinc-300 hover:bg-zinc-900"><i class="fa-solid fa-folder-open mr-2"></i> Expedientes</button>
+          <button onclick="showSection('cobranza'); toggleMobileMenu();" class="w-full text-left px-4 py-3 rounded-xl font-bold text-zinc-300 hover:bg-zinc-900"><i class="fa-solid fa-file-invoice-dollar mr-2"></i> Cobranza y Pagos</button>
+          <button onclick="showSection('mantenimiento'); toggleMobileMenu();" class="w-full text-left px-4 py-3 rounded-xl font-bold text-zinc-300 hover:bg-zinc-900"><i class="fa-solid fa-screwdriver-wrench mr-2"></i> Soluciones</button>
+          <button onclick="showSection('finanzas'); toggleMobileMenu();" class="w-full text-left px-4 py-3 rounded-xl font-bold text-zinc-300 hover:bg-zinc-900"><i class="fa-solid fa-sack-dollar mr-2"></i> Finanzas Zenil</button>
+          <button onclick="showSection('configuracion'); toggleMobileMenu();" class="w-full text-left px-4 py-3 rounded-xl font-bold text-amber-400 bg-zinc-900"><i class="fa-solid fa-gear mr-2"></i> Configuración</button>
+        `;
+        showSection('dashboard');
+      } else if (currentUser.role === 'operador') {
+        document.getElementById('user-role-subtitle').innerText = 'Personal Operativo — ' + currentUser.name;
+        menuHtml = `
+          <button onclick="showSection('dashboard'); toggleMobileMenu();" class="w-full text-left px-4 py-3 rounded-xl font-bold text-amber-400 bg-zinc-900"><i class="fa-solid fa-chart-pie mr-2"></i> Dashboard</button>
+          <button onclick="showSection('propiedades'); toggleMobileMenu();" class="w-full text-left px-4 py-3 rounded-xl font-bold text-zinc-300 hover:bg-zinc-900"><i class="fa-solid fa-building mr-2"></i> Propiedades</button>
+          <button onclick="showSection('prospectos'); toggleMobileMenu();" class="w-full text-left px-4 py-3 rounded-xl font-bold text-zinc-300 hover:bg-zinc-900"><i class="fa-solid fa-users-viewfinder mr-2"></i> Prospectos</button>
+          <button onclick="showSection('galeria-ventas'); toggleMobileMenu();" class="w-full text-left px-4 py-3 rounded-xl font-bold text-zinc-300 hover:bg-zinc-900"><i class="fa-solid fa-images mr-2"></i> Galería Ventas</button>
+          <button onclick="showSection('ventas'); toggleMobileMenu();" class="w-full text-left px-4 py-3 rounded-xl font-bold text-zinc-300 hover:bg-zinc-900"><i class="fa-solid fa-handshake mr-2"></i> CRM Ventas</button>
+          <button onclick="showSection('propietarios'); toggleMobileMenu();" class="w-full text-left px-4 py-3 rounded-xl font-bold text-zinc-300 hover:bg-zinc-900"><i class="fa-solid fa-user-tie mr-2"></i> Propietarios</button>
+          <button onclick="showSection('inquilinos'); toggleMobileMenu();" class="w-full text-left px-4 py-3 rounded-xl font-bold text-zinc-300 hover:bg-zinc-900"><i class="fa-solid fa-people-roof mr-2"></i> Inquilinos</button>
+          <button onclick="showSection('empleados'); toggleMobileMenu();" class="w-full text-left px-4 py-3 rounded-xl font-bold text-zinc-300 hover:bg-zinc-900"><i class="fa-solid fa-users-gear mr-2"></i> Personal</button>
+          <button onclick="showSection('expedientes'); toggleMobileMenu();" class="w-full text-left px-4 py-3 rounded-xl font-bold text-zinc-300 hover:bg-zinc-900"><i class="fa-solid fa-folder-open mr-2"></i> Expedientes</button>
+          <button onclick="showSection('cobranza'); toggleMobileMenu();" class="w-full text-left px-4 py-3 rounded-xl font-bold text-zinc-300 hover:bg-zinc-900"><i class="fa-solid fa-file-invoice-dollar mr-2"></i> Cobranza y Pagos</button>
+          <button onclick="showSection('mantenimiento'); toggleMobileMenu();" class="w-full text-left px-4 py-3 rounded-xl font-bold text-zinc-300 hover:bg-zinc-900"><i class="fa-solid fa-screwdriver-wrench mr-2"></i> Soluciones</button>
+        `;
+        showSection('dashboard');
+      } else if (currentUser.role === 'propietario') {
+        document.getElementById('user-role-subtitle').innerText = 'Portal Propietario — ' + currentUser.name;
+        menuHtml = `
+          <button onclick="showSection('propiedades'); toggleMobileMenu();" class="w-full text-left px-4 py-3 rounded-xl font-bold text-amber-400 bg-zinc-900"><i class="fa-solid fa-building mr-2"></i> Mis Propiedades</button>
+          <button onclick="showSection('cobranza'); toggleMobileMenu();" class="w-full text-left px-4 py-3 rounded-xl font-bold text-zinc-300 hover:bg-zinc-900"><i class="fa-solid fa-file-invoice-dollar mr-2"></i> Mis Liquidaciones (Salidas)</button>
+          <button onclick="showSection('mantenimiento'); toggleMobileMenu();" class="w-full text-left px-4 py-3 rounded-xl font-bold text-zinc-300 hover:bg-zinc-900"><i class="fa-solid fa-screwdriver-wrench mr-2"></i> Reportes / Tickets</button>
+        `;
+        showSection('propiedades');
+      } else if (currentUser.role === 'inquilino') {
+        document.getElementById('user-role-subtitle').innerText = 'Portal Inquilino';
+        menuHtml = `
+          <button onclick="showSection('cobranza'); toggleMobileMenu();" class="w-full text-left px-4 py-3 rounded-xl font-bold text-amber-400 bg-zinc-900"><i class="fa-solid fa-file-invoice-dollar mr-2"></i> Mis Pagos de Renta</button>
+          <button onclick="showSection('mantenimiento'); toggleMobileMenu();" class="w-full text-left px-4 py-3 rounded-xl font-bold text-zinc-300 hover:bg-zinc-900"><i class="fa-solid fa-screwdriver-wrench mr-2"></i> Levantar Reporte</button>
+        `;
+        showSection('cobranza');
+      }
+
+      const btnPinProp = document.getElementById('btn-cambiar-pin-prop');
+      if (btnPinProp) {
+        if (currentUser && currentUser.role === 'propietario') {
+          btnPinProp.classList.remove('hidden');
+        } else {
+          btnPinProp.classList.add('hidden');
+        }
+      }
+      nav.innerHTML = menuHtml;
+      navMobile.innerHTML = menuHtml;
+    }
+
+    function logout() { location.reload(); }
+
+    async function handleChangeOwnerPin(e) {
+      e.preventDefault();
+      if (!currentUser || currentUser.role !== 'propietario') return;
+      const actual = document.getElementById('prop-pin-actual').value.trim();
+      const nuevo = document.getElementById('prop-pin-nuevo').value.trim();
+      const confirmar = document.getElementById('prop-pin-confirmar').value.trim();
+      if (nuevo !== confirmar) {
+        alert("El nuevo PIN y su confirmación no coinciden.");
+        return;
+      }
+      const idx = dataCache.propietarios.findIndex(pr => {
+        const emailMatch = currentUser.email && pr.email && normalizeStr(currentUser.email) === normalizeStr(pr.email);
+        const nameMatch = currentUser.name && pr.nombre && normalizeStr(currentUser.name) === normalizeStr(pr.nombre);
+        return emailMatch || nameMatch;
+      });
+      if (idx === -1) {
+        alert("No se encontró el registro del propietario.");
+        return;
+      }
+      if (String(dataCache.propietarios[idx].pin) !== actual) {
+        alert("El PIN actual es incorrecto.");
+        return;
+      }
+      dataCache.propietarios[idx].pin = nuevo;
+      await saveToCloud();
+      closeModal('modal-pin-propietario');
+      alert("Tu PIN de acceso se actualizó correctamente.");
+    }
+
+    function showSection(id) {
+      if (currentUser && currentUser.role !== 'admin' && (id === 'configuracion' || id === 'finanzas')) {
+        alert("Acceso denegado. Apartado exclusivo para el Administrador.");
+        return;
+      }
+      if (currentUser && (currentUser.role === 'inquilino' || currentUser.role === 'propietario') && id === 'dashboard') {
+        id = currentUser.role === 'propietario' ? 'propiedades' : 'cobranza';
+      }
+      ['dashboard', 'propiedades', 'galeria-ventas', 'ventas', 'prospectos', 'propietarios', 'inquilinos', 'empleados', 'expedientes', 'cobranza', 'mantenimiento', 'finanzas', 'configuracion'].forEach(s => {
+        const el = document.getElementById(`sec-${s}`);
+        if(el) el.classList.add('hidden');
+      });
+      const target = document.getElementById(`sec-${id}`);
+      if(target) {
+        target.classList.remove('hidden');
+        if (id === 'finanzas') renderFinanzas();
+        if (id === 'configuracion' && currentUser && currentUser.role === 'admin') {
+          document.getElementById('cfg-empresa').value = dataCache.empresaConfig.empresa || 'Zenil Grupo Inmobiliario';
+          document.getElementById('cfg-divisiones').value = dataCache.empresaConfig.divisiones || 'Zenil Realty, Zenil Soluciones';
+          document.getElementById('cfg-admin-pass').value = dataCache.empresaConfig.adminPass || 'Zenil2026*';
+        }
+      }
+    }
+
+    async function saveEmpresaConfig(e) {
+      e.preventDefault();
+      dataCache.empresaConfig.empresa = document.getElementById('cfg-empresa').value;
+      dataCache.empresaConfig.divisiones = document.getElementById('cfg-divisiones').value;
+      dataCache.empresaConfig.adminPass = document.getElementById('cfg-admin-pass').value;
+      await saveToCloud();
+      alert('Configuración corporativa y divisiones actualizadas con éxito.');
+    }
+
+    function refreshAllViews() {
+      document.getElementById('dash-total-prop').innerText = dataCache.propiedades.length;
+      document.getElementById('dash-total-ventas-prop').innerText = (dataCache.propiedadesVenta || []).length;
+      document.getElementById('dash-total-pros').innerText = dataCache.prospectos.length;
+      document.getElementById('dash-total-ventas-pros').innerText = (dataCache.prospectosVenta || []).length;
+      document.getElementById('dash-total-propn').innerText = dataCache.propietarios.length;
+      document.getElementById('dash-total-inq').innerText = dataCache.inquilinos.length;
+      document.getElementById('dash-total-emp').innerText = dataCache.empleados.length;
+      document.getElementById('dash-total-tickets').innerText = dataCache.tickets.length;
+      
+      const empresaNombre = (dataCache.empresaConfig && dataCache.empresaConfig.empresa) ? dataCache.empresaConfig.empresa : 'Zenil Grupo Inmobiliario';
+      document.getElementById('rec-empresa-titulo').innerText = empresaNombre;
+
+      renderPropiedades(); 
+      renderProspectos();
+      renderGaleriaVentas();
+      renderVentasProspectos();
+      renderPropietarios(); 
+      renderInquilinos(); 
+      renderEmpleados(); 
+      renderExpedientes(); 
+      renderTickets(); 
+      renderPagos();
+      if (currentUser && currentUser.role === 'admin') renderFinanzas();
+    }
+
+    function openModal(id, index = -1) {
+      if(id==='modal-propiedad') {
+        document.getElementById('prop-edit-index').value = index;
+        const selectProp = document.getElementById('prop-propietario');
+        selectProp.innerHTML = dataCache.propietarios.map(p => `<option value="${p.email}">${p.nombre} (${p.email})</option>`).join('') || '<option value="">Sin propietarios</option>';
+        
+        if(index >= 0) {
+          const p = dataCache.propiedades[index];
+          document.getElementById('prop-clave').value = p.clave;
+          document.getElementById('prop-titulo').value = p.titulo;
+          document.getElementById('prop-precio').value = p.precio;
+          document.getElementById('prop-mantenimiento').value = p.mantenimiento || '';
+          document.getElementById('prop-mant-tipo').value = p.mantTipo || 'Incluido en la renta';
+          document.getElementById('prop-estatus').value = p.estatus;
+          document.getElementById('prop-division').value = p.division || 'Zenil Realty';
+          if (p.propietarioEmail) {
+            selectProp.value = p.propietarioEmail;
+          } else {
+            const foundPr = dataCache.propietarios.find(pr => normalizeStr(pr.nombre) === normalizeStr(p.propietario));
+            if (foundPr) selectProp.value = foundPr.email;
+          }
+          currentEditPhotos = [...(p.fotos || [])];
+        } else {
+          document.getElementById('prop-clave').value = 'ZR-' + String(dataCache.propiedades.length + 1).padStart(3, '0');
+          document.getElementById('prop-titulo').value = '';
+          document.getElementById('prop-precio').value = '';
+          document.getElementById('prop-mantenimiento').value = '';
+          document.getElementById('prop-mant-tipo').value = 'Incluido en la renta';
+          document.getElementById('prop-estatus').value = 'Disponible';
+          document.getElementById('prop-division').value = 'Zenil Realty';
+          currentEditPhotos = [];
+        }
+        document.getElementById('prop-files').value = '';
+        renderEditPhotosPreview();
+      } else if(id==='modal-prospecto') {
+        document.getElementById('pros-edit-index').value = index;
+        const selectProsProp = document.getElementById('pros-inmueble');
+        const rentasBase = ['ZR-001', 'ZR-002', 'ZR-003', 'ZR-004', 'ZR-005', 'ZR-006'];
+        const opcionesRenta = rentasBase.map(clave => {
+          const propMatch = dataCache.propiedades.find(p => p.clave === clave);
+          const detalle = propMatch ? `${clave} - ${propMatch.titulo} ($${Number(propMatch.precio).toLocaleString()}/mes)` : `${clave} (Renta)`;
+          return `<option value="${clave}">${detalle}</option>`;
+        });
+        selectProsProp.innerHTML = opcionesRenta.join('');
+        
+        if(index >= 0) {
+          const pros = dataCache.prospectos[index];
+          document.getElementById('pros-nombre').value = pros.nombre;
+          document.getElementById('pros-tel').value = pros.tel;
+          document.getElementById('pros-email').value = pros.email || '';
+          document.getElementById('pros-inmueble').value = pros.inmueble || 'ZR-001';
+          document.getElementById('pros-presupuesto').value = pros.presupuesto;
+          document.getElementById('pros-estatus').value = pros.estatus;
+          document.getElementById('pros-origen').value = pros.origen_dato || 'Redes Sociales';
+          document.getElementById('pros-fecha-seguimiento').value = pros.fecha_proximo_seguimiento || '';
+          document.getElementById('pros-observaciones').value = pros.observaciones_seguimiento || '';
+        } else {
+          document.getElementById('pros-nombre').value = '';
+          document.getElementById('pros-tel').value = '';
+          document.getElementById('pros-email').value = '';
+          document.getElementById('pros-presupuesto').value = '';
+          document.getElementById('pros-estatus').value = 'Nuevo';
+          document.getElementById('pros-origen').value = 'Redes Sociales';
+          document.getElementById('pros-fecha-seguimiento').value = '';
+          document.getElementById('pros-observaciones').value = '';
+          document.getElementById('pros-inmueble').value = 'ZR-001';
+        }
+      } else if(id==='modal-propietario') {
+        document.getElementById('pr-edit-index').value = index;
+        const pr = index >= 0 ? dataCache.propietarios[index] : {nombre:'', tel:'', email:''};
+        document.getElementById('pr-nombre').value = pr.nombre;
+        document.getElementById('pr-tel').value = pr.tel;
+        document.getElementById('pr-email').value = pr.email;
+      } else if(id==='modal-inquilino') {
+        document.getElementById('iq-edit-index').value = index;
+        const selectInq = document.getElementById('iq-inmueble');
+        selectInq.innerHTML = dataCache.propiedades.map(p=>`<option value="${p.clave}">${p.clave} - ${p.titulo}</option>`).join('') || '<option value="">Sin propiedades</option>';
+        const iq = index >= 0 ? dataCache.inquilinos[index] : {nombre:'', tel:'', email:'', inmueble:''};
+        document.getElementById('iq-nombre').value = iq.nombre;
+        document.getElementById('iq-tel').value = iq.tel;
+        document.getElementById('iq-email').value = iq.email || '';
+        if(index >= 0) selectInq.value = iq.inmueble;
+      } else if(id==='modal-empleado') {
+        document.getElementById('emp-edit-index').value = index;
+        const emp = index >= 0 ? dataCache.empleados[index] : {nombre:'', email:'', division:'Zenil Soluciones', puesto:'', tel:''};
+        document.getElementById('emp-nombre').value = emp.nombre;
+        document.getElementById('emp-email').value = emp.email || '';
+        document.getElementById('emp-division').value = emp.division;
+        document.getElementById('emp-puesto').value = emp.puesto;
+        document.getElementById('emp-tel').value = emp.tel;
+      } else if(id==='modal-expediente') {
+        const selectExp = document.getElementById('exp-inmueble');
+        let propsParaExp = dataCache.propiedades;
+        if (currentUser && currentUser.role === 'propietario') {
+          propsParaExp = getPropietarioPropiedades(currentUser);
+        }
+        selectExp.innerHTML = propsParaExp.map(p=>`<option value="${p.clave}">${p.clave} - ${p.titulo}</option>`).join('') || '<option value="">Sin propiedades</option>';
+        document.getElementById('exp-titulo').value = '';
+        document.getElementById('exp-files').value = '';
+      } else if(id==='modal-ticket') {
+        const selectTick = document.getElementById('ticket-inmueble');
+        let propsParaTicket = dataCache.propiedades;
+        if (currentUser && currentUser.role === 'propietario') {
+          propsParaTicket = getPropietarioPropiedades(currentUser);
+        } else if (currentUser && currentUser.role === 'inquilino') {
+          const inqObj = dataCache.inquilinos.find(iq => normalizeStr(iq.nombre) === normalizeStr(currentUser.name));
+          const claveInq = inqObj ? inqObj.inmueble : '';
+          propsParaTicket = dataCache.propiedades.filter(p => p.clave === claveInq);
+        }
+        selectTick.innerHTML = propsParaTicket.map(p=>`<option value="${p.clave}">${p.clave} - ${p.titulo}</option>`).join('') || '<option value="">Sin inmuebles asignados</option>';
+        document.getElementById('ticket-desc').value = '';
+        document.getElementById('ticket-files').value = '';
+      } else if(id==='modal-pago') {
+        const selectPago = document.getElementById('pago-inmueble');
+        selectPago.innerHTML = dataCache.propiedades.map(p=>`<option value="${p.clave}">${p.clave} - ${p.titulo}</option>`).join('') || '<option value="">Sin propiedades</option>';
+        document.getElementById('pago-flujo').value = 'Entrada';
+        document.getElementById('pago-fecha').value = new Date().toISOString().split('T')[0];
+        document.getElementById('pago-concepto').value = '';
+        document.getElementById('pago-monto').value = '';
+        document.getElementById('comision-container').classList.add('hidden');
+        if (dataCache.propiedades.length > 0) {
+          selectPago.value = dataCache.propiedades[0].clave;
+          document.getElementById('pago-monto').value = dataCache.propiedades[0].precio;
+        }
+      } else if (id === 'modal-finanza-extra') {
+        document.getElementById('fin-extra-tipo').value = 'Suplido Propietario';
+        document.getElementById('fin-extra-fecha').value = new Date().toISOString().split('T')[0];
+        document.getElementById('fin-extra-concepto').value = '';
+        document.getElementById('fin-extra-monto').value = '';
+        document.getElementById('fin-extra-estado').value = 'Pendiente de reembolso';
+        const opcionesFin = ['Zenil Grupo (General)', 'Zenil Realty', 'Zenil Soluciones']
+          .concat((dataCache.propiedades || []).map(p => p.clave))
+          .concat((dataCache.propiedadesVenta || []).map(p => p.clave));
+        document.getElementById('fin-extra-inmueble').innerHTML = opcionesFin.map(o => `<option value="${o}">${o}</option>`).join('');
+        toggleFinExtraFields();
+      } else if (id === 'modal-pin-propietario') {
+        document.getElementById('prop-pin-actual').value = '';
+        document.getElementById('prop-pin-nuevo').value = '';
+        document.getElementById('prop-pin-confirmar').value = '';
+      }
+      document.getElementById(id).classList.remove('hidden');
+    }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    // --- GESTIÓN DE FOTOS EN MODAL ---
+    function renderEditPhotosPreview() {
+      const container = document.getElementById('edit-photos-preview');
+      if (!container) return;
+      if (currentEditPhotos.length === 0) {
+        container.innerHTML = '<span class="text-xs text-zinc-400 col-span-full">No hay fotos guardadas actualmente.</span>';
+        return;
+      }
+      container.innerHTML = currentEditPhotos.map((url, i) => `
+        <div class="relative group w-16 h-16 border rounded-xl overflow-hidden bg-white shadow-sm">
+          <img src="${url}" class="w-full h-full object-cover">
+          <button type="button" onclick="removeEditPhoto(${i})" class="absolute top-1 right-1 bg-rose-600 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold shadow hover:bg-rose-700" title="Eliminar foto">
+            <i class="fa-solid fa-xmark text-[10px]"></i>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function removeEditPhoto(i) {
+      currentEditPhotos.splice(i, 1);
+      renderEditPhotosPreview();
+    }
+
+    // --- FUNCIÓN DE RECIBOS ---
+    function verRecibo(realIdx) {
+      const pg = dataCache.pagos[realIdx];
+      if (!pg) return;
+
+      if (currentUser && currentUser.role === 'inquilino') {
+        if (pg.tipoFlujo !== 'Entrada') {
+          alert("Acceso denegado. Este comprobante corresponde a liquidación de propietario.");
+          return;
+        }
+      } else if (currentUser && currentUser.role === 'propietario') {
+        if (pg.tipoFlujo !== 'Salida') {
+          alert("Acceso denegado. Este comprobante corresponde a pago de inquilino.");
+          return;
+        }
+      }
+
+      document.getElementById('rec-tipo').innerText = pg.tipoFlujo || 'Entrada';
+      document.getElementById('rec-subtitulo-tipo').innerText = pg.tipoFlujo === 'Salida' ? 'Comprobante de Liquidación Propietario' : 'Comprobante de Pago de Renta';
+      document.getElementById('rec-fecha').innerText = 'Fecha: ' + (pg.fecha || 'N/A');
+      document.getElementById('rec-inmueble').innerText = pg.inmueble;
+      document.getElementById('rec-concepto').innerText = pg.concepto;
+      document.getElementById('rec-estatus').innerText = pg.estatus;
+
+      const desgloseContainer = document.getElementById('recibo-desglose-admin');
+      const montoSimpleContainer = document.getElementById('recibo-monto-simple');
+
+      if (pg.tipoFlujo === 'Salida' && pg.netoPropietario !== undefined) {
+        desgloseContainer.classList.remove('hidden');
+        montoSimpleContainer.classList.add('hidden');
+        document.getElementById('rec-monto-bruto').innerText = '$' + Number(pg.monto).toLocaleString() + ' MXN';
+        document.getElementById('rec-comision-val').innerText = '-$' + Number(pg.comisionMonto || 0).toLocaleString() + ' MXN (' + (pg.comisionPct || 0) + '%)';
+        
+        const recMantRow = document.getElementById('recibo-recibo-mant-row');
+        if (pg.mantenimientoMonto && pg.mantenimientoMonto > 0) {
+          recMantRow.classList.remove('hidden');
+          document.getElementById('rec-mant-val').innerText = '-$' + Number(pg.mantenimientoMonto).toLocaleString() + ' MXN';
+        } else {
+          recMantRow.classList.add('hidden');
+        }
+
+        document.getElementById('rec-neto-prop').innerText = '$' + Number(pg.netoPropietario).toLocaleString() + ' MXN';
+      } else {
+        desgloseContainer.classList.add('hidden');
+        montoSimpleContainer.classList.remove('hidden');
+        document.getElementById('rec-monto').innerText = '$' + Number(pg.monto).toLocaleString() + ' MXN';
+      }
+
+      openModal('modal-recibo');
+    }
+
+    async function savePropiedad(e) {
+      e.preventDefault();
+      const idx = parseInt(document.getElementById('prop-edit-index').value);
+      const nuevasFotos = await readFilesAsBase64('prop-files');
+      
+      let fotosFinales = [...currentEditPhotos];
+      if (nuevasFotos.length > 0) {
+        fotosFinales = fotosFinales.concat(nuevasFotos.map(f => f.url));
+      }
+      if (fotosFinales.length === 0) {
+        fotosFinales = ['https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=600&q=80'];
+      }
+
+      const selectedEmail = document.getElementById('prop-propietario').value;
+      const ownerObj = dataCache.propietarios.find(pr => pr.email === selectedEmail);
+
+      const propData = {
+        clave: document.getElementById('prop-clave').value,
+        titulo: document.getElementById('prop-titulo').value,
+        precio: document.getElementById('prop-precio').value,
+        mantenimiento: document.getElementById('prop-mantenimiento').value,
+        mantTipo: document.getElementById('prop-mant-tipo').value,
+        estatus: document.getElementById('prop-estatus').value,
+        division: document.getElementById('prop-division').value,
+        propietarioEmail: selectedEmail,
+        propietario: ownerObj ? ownerObj.nombre : selectedEmail,
+        fotos: fotosFinales
+      };
+
+      if(idx >= 0) {
+        dataCache.propiedades[idx] = propData;
+      } else {
+        dataCache.propiedades.push(propData);
+      }
+      await saveToCloud();
+      closeModal('modal-propiedad');
+      refreshAllViews();
+      alert('Propiedad guardada correctamente');
+    }
+
+    async function saveProspecto(e) {
+      e.preventDefault();
+      const idx = parseInt(document.getElementById('pros-edit-index').value);
+      const prosData = {
+        nombre: document.getElementById('pros-nombre').value,
+        tel: document.getElementById('pros-tel').value,
+        email: document.getElementById('pros-email').value,
+        inmueble: document.getElementById('pros-inmueble').value,
+        origen_dato: document.getElementById('pros-origen').value || 'Redes Sociales',
+        presupuesto: document.getElementById('pros-presupuesto').value,
+        estatus: document.getElementById('pros-estatus').value,
+        observaciones_seguimiento: document.getElementById('pros-observaciones').value,
+        fecha_proximo_seguimiento: document.getElementById('pros-fecha-seguimiento').value
+      };
+      if(idx >= 0) {
+        dataCache.prospectos[idx] = prosData;
+      } else {
+        dataCache.prospectos.push(prosData);
+      }
+      await saveToCloud();
+      closeModal('modal-prospecto');
+      refreshAllViews();
+      alert('Prospecto guardado en CRM');
+    }
+
+    async function convertirAInquilino(index) {
+      const p = dataCache.prospectos[index];
+      if(!p) return;
+      if(!confirm(`¿Convertir al prospecto "${p.nombre}" en Inquilino asignado a la propiedad ${p.inmueble}? Se registrará con el correo: ${p.email || 'Sin correo'}`)) return;
+
+      const randomPin = Math.floor(1000 + Math.random() * 9000);
+      const newInquilino = {
+        nombre: p.nombre,
+        tel: p.tel,
+        email: p.email || '',
+        inmueble: p.inmueble,
+        pin: randomPin
+      };
+
+      dataCache.inquilinos.push(newInquilino);
+      dataCache.prospectos.splice(index, 1);
+      await saveToCloud();
+      refreshAllViews();
+      alert(`¡Prospecto convertido exitosamente a Inquilino! PIN temporal de acceso: ${randomPin}`);
+      showSection('inquilinos');
+    }
+
+    async function savePropietario(e) {
+      e.preventDefault();
+      const idx = parseInt(document.getElementById('pr-edit-index').value);
+      const pin = idx >= 0 ? dataCache.propietarios[idx].pin : Math.floor(1000 + Math.random() * 9000);
+      const prData = {
+        nombre: document.getElementById('pr-nombre').value,
+        tel: document.getElementById('pr-tel').value,
+        email: document.getElementById('pr-email').value,
+        pin: pin
+      };
+      if(idx >= 0) {
+        dataCache.propietarios[idx] = prData;
+      } else {
+        dataCache.propietarios.push(prData);
+      }
+      await saveToCloud();
+      closeModal('modal-propietario');
+      refreshAllViews();
+      alert('Propietario guardado (PIN: ' + pin + ')');
+    }
+
+    async function saveInquilino(e) {
+      e.preventDefault();
+      const idx = parseInt(document.getElementById('iq-edit-index').value);
+      const pin = idx >= 0 ? dataCache.inquilinos[idx].pin : Math.floor(1000 + Math.random() * 9000);
+      const iqData = {
+        nombre: document.getElementById('iq-nombre').value,
+        tel: document.getElementById('iq-tel').value,
+        email: document.getElementById('iq-email').value,
+        inmueble: document.getElementById('iq-inmueble').value,
+        pin: pin
+      };
+      if(idx >= 0) {
+        dataCache.inquilinos[idx] = iqData;
+      } else {
+        dataCache.inquilinos.push(iqData);
+      }
+      await saveToCloud();
+      closeModal('modal-inquilino');
+      refreshAllViews();
+      alert('Inquilino guardado (PIN: ' + pin + ')');
+    }
+
+    async function saveEmpleado(e) {
+      e.preventDefault();
+      const idx = parseInt(document.getElementById('emp-edit-index').value);
+      const pin = idx >= 0 ? dataCache.empleados[idx].pin : Math.floor(1000 + Math.random() * 9000);
+      const empData = {
+        nombre: document.getElementById('emp-nombre').value,
+        email: document.getElementById('emp-email').value,
+        division: document.getElementById('emp-division').value,
+        puesto: document.getElementById('emp-puesto').value,
+        tel: document.getElementById('emp-tel').value,
+        pin: pin
+      };
+      if(idx >= 0) {
+        dataCache.empleados[idx] = empData;
+      } else {
+        dataCache.empleados.push(empData);
+      }
+      await saveToCloud();
+      closeModal('modal-empleado');
+      refreshAllViews();
+      alert('Personal guardado (PIN de acceso operativo: ' + pin + ')');
+    }
+
+    async function saveExpediente(e) {
+      e.preventDefault();
+      const docsSubidos = await readFilesAsBase64('exp-files');
+      dataCache.expedientes.push({
+        titulo: document.getElementById('exp-titulo').value,
+        inmueble: document.getElementById('exp-inmueble').value,
+        documentos: docsSubidos,
+        fecha: new Date().toLocaleDateString()
+      });
+      await saveToCloud();
+      closeModal('modal-expediente');
+      refreshAllViews();
+      alert('Expediente digital guardado con sus documentos');
+    }
+
+    async function saveTicket(e) {
+      e.preventDefault();
+      const fotosTicket = await readFilesAsBase64('ticket-files');
+      dataCache.tickets.push({
+        inmueble: document.getElementById('ticket-inmueble').value,
+        desc: document.getElementById('ticket-desc').value,
+        fotos: fotosTicket.map(f => f.url),
+        estatus: 'Pendiente',
+        fecha: new Date().toLocaleDateString()
+      });
+      await saveToCloud();
+      closeModal('modal-ticket');
+      refreshAllViews();
+      alert('Reporte levantado con éxito en Zenil Soluciones');
+    }
+
+    async function savePago(e) {
+      e.preventDefault();
+      const flujo = document.getElementById('pago-flujo').value;
+      const monto = document.getElementById('pago-monto').value;
+      const inmuebleClave = document.getElementById('pago-inmueble').value;
+      
+      const propObj = dataCache.propiedades.find(p => p.clave === inmuebleClave);
+
+      let pagoData = {
+        tipoFlujo: flujo,
+        fecha: document.getElementById('pago-fecha').value,
+        inmueble: inmuebleClave,
+        propietarioEmail: propObj ? propObj.propietarioEmail : '',
+        concepto: document.getElementById('pago-concepto').value,
+        monto: monto,
+        estatus: document.getElementById('pago-estatus').value
+      };
+
+      if (flujo === 'Salida') {
+        const pct = parseFloat(document.getElementById('pago-comision-pct').value) || 0;
+        const montoNum = parseFloat(monto) || 0;
+        const comisionMonto = (montoNum * pct) / 100;
+        
+        let mantenimientoMonto = 0;
+        if (propObj && propObj.mantenimiento && parseFloat(propObj.mantenimiento) > 0 && propObj.mantTipo === 'Incluido en la renta') {
+          mantenimientoMonto = parseFloat(propObj.mantenimiento) || 0;
+        }
+
+        const netoPropietario = montoNum - comisionMonto - mantenimientoMonto;
+        
+        pagoData.comisionPct = pct;
+        pagoData.comisionMonto = comisionMonto;
+        pagoData.mantenimientoMonto = mantenimientoMonto;
+        pagoData.netoPropietario = netoPropietario;
+      }
+
+      dataCache.pagos.push(pagoData);
+      await saveToCloud();
+      closeModal('modal-pago');
+      refreshAllViews();
+      alert('Movimiento de cobranza guardado');
+    }
+
+    // --- ACCIONES DE ELIMINACIÓN ---
+    async function deletePropiedad(index) {
+      if(confirm('¿Eliminar esta propiedad?')) {
+        dataCache.propiedades.splice(index, 1);
+        await saveToCloud();
+        refreshAllViews();
+      }
+    }
+    async function deleteProspecto(index) {
+      if(confirm('¿Eliminar este prospecto?')) {
+        dataCache.prospectos.splice(index, 1);
+        await saveToCloud();
+        refreshAllViews();
+      }
+    }
+    async function deletePropietario(index) {
+      if(confirm('¿Eliminar este propietario?')) {
+        dataCache.propietarios.splice(index, 1);
+        await saveToCloud();
+        refreshAllViews();
+      }
+    }
+    async function deleteInquilino(index) {
+      if(confirm('¿Eliminar este inquilino?')) {
+        dataCache.inquilinos.splice(index, 1);
+        await saveToCloud();
+        refreshAllViews();
+      }
+    }
+    async function deleteEmpleado(index) {
+      if(confirm('¿Eliminar este empleado?')) {
+        dataCache.empleados.splice(index, 1);
+        await saveToCloud();
+        refreshAllViews();
+      }
+    }
+    async function deleteExpediente(index) {
+      if(confirm('¿Eliminar este expediente?')) {
+        dataCache.expedientes.splice(index, 1);
+        await saveToCloud();
+        refreshAllViews();
+      }
+    }
+    async function deleteTicket(index) {
+      if(confirm('¿Eliminar este ticket?')) {
+        dataCache.tickets.splice(index, 1);
+        await saveToCloud();
+        refreshAllViews();
+      }
+    }
+    async function deletePago(index) {
+      if(confirm('¿Eliminar este pago?')) {
+        dataCache.pagos.splice(index, 1);
+        await saveToCloud();
+        refreshAllViews();
+      }
+    }
+
+    // --- VENTAS: Galería y CRM (propiedadesVenta / prospectosVenta) ---
+    function canManageVentas() { return !!(currentUser && (currentUser.role === 'admin' || currentUser.role === 'operador')); }
+
+    let ventaEditPhotos = [];
+    function renderVentaEditPhotos() {
+      const cont = document.getElementById('venta-edit-photos');
+      if (!cont) return;
+      if (!ventaEditPhotos.length) {
+        cont.innerHTML = '<p class="text-xs text-zinc-400 col-span-3 sm:col-span-4">Sin fotos seleccionadas. Puedes subir hasta 10 fotos por propiedad.</p>';
+        return;
+      }
+      cont.innerHTML = ventaEditPhotos.map((foto, i) => `
+        <div class="relative group">
+          <img src="${foto}" alt="Foto ${i + 1}" class="w-full h-20 object-cover rounded-lg border">
+          <button type="button" onclick="ventaEditPhotos.splice(${i}, 1); renderVentaEditPhotos();" class="absolute top-1 right-1 bg-black/70 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">Quitar</button>
+        </div>
+      `).join('');
+    }
+
+    function abrirModalVentaProp(index = -1) {
+      if (!canManageVentas()) return;
+      ventaEditPhotos = [];
+      const titulo = document.getElementById('titulo-modal-venta');
+      if (index >= 0) {
+        const p = dataCache.propiedadesVenta[index];
+        titulo.textContent = 'Editar Propiedad en Venta';
+        document.getElementById('venta-prop-clave').value = p.clave || '';
+        document.getElementById('venta-prop-titulo').value = p.titulo || '';
+        document.getElementById('venta-prop-pais').value = p.pais || '';
+        document.getElementById('venta-prop-precio').value = p.precio || '';
+        document.getElementById('venta-prop-moneda').value = p.moneda || 'MXN';
+        document.getElementById('venta-prop-estatus').value = p.estatus || 'Disponible';
+        document.getElementById('venta-prop-origen').value = p.origen || 'Embajadores';
+        document.getElementById('venta-prop-comision').value = p.comision || '';
+        document.getElementById('venta-prop-descripcion').value = p.descripcion || '';
+        ventaEditPhotos = Array.isArray(p.fotos) ? [...p.fotos] : [];
+        window.ventaPropIndex = index;
+      } else {
+        titulo.textContent = 'Nueva Propiedad en Venta';
+        const maxZV = (dataCache.propiedadesVenta || []).reduce((m, p) => { const n = parseInt(String(p.clave || '').replace(/\D/g, ''), 10); return isNaN(n) ? m : Math.max(m, n); }, 0);
+        document.getElementById('venta-prop-clave').value = `ZV-${String(maxZV + 1).padStart(3, '0')}`;
+        document.getElementById('venta-prop-titulo').value = '';
+        document.getElementById('venta-prop-pais').value = '';
+        document.getElementById('venta-prop-precio').value = '';
+        document.getElementById('venta-prop-moneda').value = 'MXN';
+        document.getElementById('venta-prop-estatus').value = 'Disponible';
+        document.getElementById('venta-prop-origen').value = 'Embajadores';
+        document.getElementById('venta-prop-comision').value = '';
+        document.getElementById('venta-prop-descripcion').value = '';
+        window.ventaPropIndex = -1;
+      }
+      document.getElementById('venta-prop-fotos').value = '';
+      renderVentaEditPhotos();
+      openModal('modal-venta-propiedad');
+    }
+
+    async function saveVentaPropiedad(e) {
+      e.preventDefault();
+      const fotosInput = document.getElementById('venta-prop-fotos');
+      const nuevasFotos = fotosInput && fotosInput.files ? Array.from(fotosInput.files).slice(0, 10) : [];
+      const nuevasFotosBase64 = [];
+      for (const file of nuevasFotos) {
+        const base64 = await new Promise((resolve) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.readAsDataURL(file);
+        });
+        nuevasFotosBase64.push(base64);
+      }
+      const ventaData = {
+        clave: document.getElementById('venta-prop-clave').value.trim(),
+        titulo: document.getElementById('venta-prop-titulo').value.trim(),
+        pais: document.getElementById('venta-prop-pais').value.trim(),
+        precio: Number(document.getElementById('venta-prop-precio').value) || 0,
+        moneda: document.getElementById('venta-prop-moneda').value,
+        estatus: document.getElementById('venta-prop-estatus').value,
+        origen: document.getElementById('venta-prop-origen').value,
+        comision: document.getElementById('venta-prop-comision').value.trim(),
+        descripcion: document.getElementById('venta-prop-descripcion').value.trim(),
+        fotos: [...ventaEditPhotos, ...nuevasFotosBase64].slice(0, 10)
+      };
+      if (!ventaData.titulo || !ventaData.pais || !ventaData.precio) {
+        alert("Completa título, país/plaza y precio para guardar la propiedad en venta.");
+        return;
+      }
+      if (window.ventaPropIndex >= 0) {
+        dataCache.propiedadesVenta[window.ventaPropIndex] = ventaData;
+      } else {
+        dataCache.propiedadesVenta.push(ventaData);
+      }
+      await saveToCloud();
+      closeModal('modal-venta-propiedad');
+      renderGaleriaVentas();
+      refreshAllViews();
+    }
+
+    async function deleteVentaPropiedad(idx) {
+      if (!canManageVentas()) return;
+      const prop = dataCache.propiedadesVenta[idx];
+      if (!prop) return;
+      if (!confirm(`¿Eliminar la propiedad ${prop.clave} (${prop.titulo}) de la galería de ventas?`)) return;
+      dataCache.propiedadesVenta.splice(idx, 1);
+      await saveToCloud();
+      renderGaleriaVentas();
+      renderVentasProspectos();
+      refreshAllViews();
+    }
+
+    function abrirVisorVenta(idx) {
+      const prop = dataCache.propiedadesVenta[idx];
+      if (!prop || !Array.isArray(prop.fotos) || !prop.fotos.length) return;
+      let fotoActual = 0;
+      const titulo = document.getElementById('visor-venta-titulo');
+      const img = document.getElementById('visor-venta-img');
+      const contador = document.getElementById('visor-venta-contador');
+      function mostrarFoto() {
+        img.src = prop.fotos[fotoActual];
+        titulo.textContent = `${prop.clave} — ${prop.titulo}`;
+        contador.textContent = `Foto ${fotoActual + 1} de ${prop.fotos.length}`;
+      }
+      document.getElementById('visor-venta-prev').onclick = () => {
+        fotoActual = (fotoActual - 1 + prop.fotos.length) % prop.fotos.length;
+        mostrarFoto();
+      };
+      document.getElementById('visor-venta-next').onclick = () => {
+        fotoActual = (fotoActual + 1) % prop.fotos.length;
+        mostrarFoto();
+      };
+      mostrarFoto();
+      openModal('modal-visor-venta');
+    }
+
+    function renderGaleriaVentas() {
+      const grid = document.getElementById('grid-galeria-ventas');
+      if (!grid) return;
+      const filtroMoneda = document.getElementById('filtro-moneda-venta');
+      const monedaSel = filtroMoneda ? filtroMoneda.value : 'TODAS';
+      const lista = (dataCache.propiedadesVenta || []).filter(p => monedaSel === 'TODAS' || (p.moneda || 'MXN') === monedaSel);
+      if (!lista.length) {
+        grid.innerHTML = `<div class="bg-white rounded-2xl border p-6 text-center text-sm text-zinc-500 col-span-full">Aún no hay propiedades en venta. Agrega la primera con el botón "+ Nueva Venta".</div>`;
+        return;
+      }
+      grid.innerHTML = lista.map((p) => {
+        const idxOriginal = dataCache.propiedadesVenta.indexOf(p);
+        const precioFormateado = `${p.moneda === 'USD' ? 'USD' : 'MXN'} $${Number(p.precio || 0).toLocaleString()}`;
+        const portada = Array.isArray(p.fotos) && p.fotos.length ? p.fotos[0] : null;
+        const monedaBadge = p.moneda === 'USD' ? 'bg-sky-100 text-sky-800' : 'bg-emerald-100 text-emerald-800';
+        return `
+          <div class="bg-white rounded-2xl border shadow-sm overflow-hidden flex flex-col">
+            <div class="relative">
+              ${portada ? `<img src="${portada}" alt="${p.titulo || 'Propiedad en venta'}" class="w-full h-48 object-cover cursor-pointer" onclick="abrirVisorVenta(${idxOriginal})">` : `<div class="w-full h-48 bg-zinc-100 flex items-center justify-center text-zinc-400 text-sm font-bold">Sin foto</div>`}
+              <span class="absolute top-3 left-3 px-2 py-1 ${monedaBadge} text-xs font-bold rounded-full">${p.moneda || 'MXN'}</span>
+              <span class="absolute top-3 right-3 px-2 py-1 bg-black/70 text-white text-xs font-bold rounded-full">${p.clave || ''}</span>
+            </div>
+            <div class="p-4 flex-1 flex flex-col gap-2">
+              <h3 class="font-extrabold text-zinc-900">${p.titulo || 'Propiedad en venta'}</h3>
+              <p class="text-xs text-zinc-500">${p.pais || ''}</p>
+              <p class="text-lg font-extrabold text-zinc-900">${precioFormateado}</p>
+              <p class="text-xs text-zinc-500 line-clamp-3">${p.descripcion || ''}</p>
+              <p class="text-xs text-zinc-500"><span class="font-bold text-zinc-700">Estatus:</span> ${p.estatus || 'Disponible'}</p>
+              <p class="text-xs text-zinc-500"><span class="font-bold text-zinc-700">Origen:</span> ${p.origen || 'Embajadores'}</p>
+              <p class="text-xs text-zinc-500"><span class="font-bold text-zinc-700">Comisión:</span> ${p.comision ? p.comision + '%' : 'No registrada'}</p>
+              <div class="flex gap-2 pt-2">
+                <button onclick="abrirVisorVenta(${idxOriginal})" class="flex-1 py-2 border rounded-xl text-xs font-bold">Ver fotos</button>
+                ${canManageVentas() ? `
+                <button onclick="abrirModalVentaProp(${idxOriginal})" class="flex-1 py-2 bg-amber-500 hover:bg-amber-600 text-black rounded-xl text-xs font-extrabold">Editar</button>
+                <button onclick="deleteVentaPropiedad(${idxOriginal})" class="flex-1 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-extrabold">Eliminar</button>
+                ` : ''}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function abrirModalVentaPros(index = -1) {
+      if (!canManageVentas()) return;
+      const selectProp = document.getElementById('venta-pros-inmueble');
+      selectProp.innerHTML = dataCache.propiedadesVenta.map(p => `<option value="${p.clave}">${p.clave} - ${p.titulo} ($${Number(p.precio).toLocaleString()})</option>`).join('') || '<option value="">Sin propiedades disponibles</option>';
+      const titulo = document.getElementById('titulo-modal-venta-prospecto');
+      if (index >= 0) {
+        const pros = dataCache.prospectosVenta[index];
+        titulo.textContent = 'Editar Prospecto de Venta';
+        document.getElementById('venta-pros-nombre').value = pros.nombre || '';
+        document.getElementById('venta-pros-tel').value = pros.tel || '';
+        document.getElementById('venta-pros-email').value = pros.email || '';
+        document.getElementById('venta-pros-inmueble').value = pros.inmueble || '';
+        document.getElementById('venta-pros-presupuesto').value = pros.presupuesto || '';
+        document.getElementById('venta-pros-moneda').value = pros.moneda || 'MXN';
+        document.getElementById('venta-pros-pago').value = pros.forma_pago || 'Contado';
+        document.getElementById('venta-pros-estatus').value = pros.estatus || 'Nuevo';
+        document.getElementById('venta-pros-origen').value = pros.origen_dato || 'Redes Sociales';
+        document.getElementById('venta-pros-comision').value = pros.comision || '';
+        document.getElementById('venta-pros-fecha-seguimiento').value = pros.fecha_proximo_seguimiento || '';
+        document.getElementById('venta-pros-observaciones').value = pros.observaciones_seguimiento || '';
+        window.ventaProsIndex = index;
+      } else {
+        titulo.textContent = 'Nuevo Prospecto de Venta';
+        document.getElementById('venta-pros-nombre').value = '';
+        document.getElementById('venta-pros-tel').value = '';
+        document.getElementById('venta-pros-email').value = '';
+        document.getElementById('venta-pros-presupuesto').value = '';
+        document.getElementById('venta-pros-moneda').value = 'MXN';
+        document.getElementById('venta-pros-pago').value = 'Contado';
+        document.getElementById('venta-pros-estatus').value = 'Nuevo';
+        document.getElementById('venta-pros-origen').value = 'Redes Sociales';
+        document.getElementById('venta-pros-comision').value = '';
+        document.getElementById('venta-pros-fecha-seguimiento').value = '';
+        document.getElementById('venta-pros-observaciones').value = '';
+        window.ventaProsIndex = -1;
+      }
+      openModal('modal-venta-prospecto');
+    }
+
+    async function saveVentaProspecto(e) {
+      e.preventDefault();
+      const prosData = {
+        nombre: document.getElementById('venta-pros-nombre').value.trim(),
+        tel: document.getElementById('venta-pros-tel').value.trim(),
+        email: document.getElementById('venta-pros-email').value.trim(),
+        inmueble: document.getElementById('venta-pros-inmueble').value,
+        presupuesto: document.getElementById('venta-pros-presupuesto').value.trim(),
+        moneda: document.getElementById('venta-pros-moneda').value,
+        forma_pago: document.getElementById('venta-pros-pago').value,
+        estatus: document.getElementById('venta-pros-estatus').value,
+        origen_dato: document.getElementById('venta-pros-origen').value,
+        comision: document.getElementById('venta-pros-comision').value.trim(),
+        fecha_proximo_seguimiento: document.getElementById('venta-pros-fecha-seguimiento').value || '',
+        observaciones_seguimiento: document.getElementById('venta-pros-observaciones').value.trim()
+      };
+      if (window.ventaProsIndex >= 0) {
+        dataCache.prospectosVenta[window.ventaProsIndex] = prosData;
+      } else {
+        dataCache.prospectosVenta.push(prosData);
+      }
+      await saveToCloud();
+      closeModal('modal-venta-prospecto');
+      renderVentasProspectos();
+      refreshAllViews();
+    }
+
+    async function deleteVentaProspecto(idx) {
+      if (!canManageVentas()) return;
+      const pros = dataCache.prospectosVenta[idx];
+      if (!pros) return;
+      if (!confirm(`¿Eliminar el prospecto ${pros.nombre} del CRM de Ventas?`)) return;
+      dataCache.prospectosVenta.splice(idx, 1);
+      await saveToCloud();
+      renderVentasProspectos();
+      refreshAllViews();
+    }
+
+    function renderVentasProspectos() {
+      const body = document.getElementById('table-ventas-prospectos');
+      if (!body) return;
+      const lista = dataCache.prospectosVenta || [];
+      if (!lista.length) {
+        body.innerHTML = `<tr><td colspan="10" class="p-6 text-center text-sm text-zinc-500">Sin prospectos de venta registrados. Agrega el primero con el botón "+ Prospecto Venta".</td></tr>`;
+        return;
+      }
+      body.innerHTML = lista.map((pros, idx) => {
+        const ventaProp = dataCache.propiedadesVenta.find(p => p.clave === pros.inmueble);
+        const precioVenta = ventaProp ? Number(ventaProp.precio || 0) : Number(pros.presupuesto || 0);
+        const monedaVenta = ventaProp ? (ventaProp.moneda || 'MXN') : (pros.moneda || 'MXN');
+        const precioFormateado = `${monedaVenta} $${precioVenta.toLocaleString()}`;
+        const comisionNum = Number(pros.comision || (ventaProp ? ventaProp.comision : 0)) || 0;
+        const comisionEstimada = precioVenta * (comisionNum / 100);
+        const comisionFormateada = comisionNum ? `${monedaVenta} $${comisionEstimada.toLocaleString()}` : 'No registrada';
+        const estatusBadge = pros.estatus === 'Cierre' ? 'bg-emerald-100 text-emerald-800' : pros.estatus === 'Descartado' ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800';
+        const puedeEditar = canManageVentas();
+        return `
+          <tr class="border-b hover:bg-zinc-50">
+            <td class="p-3 font-bold">${pros.nombre || ''}</td>
+            <td class="p-3">${pros.tel || ''}</td>
+            <td class="p-3">${pros.email || '<span class="text-zinc-400">N/A</span>'}</td>
+            <td class="p-3 font-semibold text-amber-600">${pros.inmueble || ''}</td>
+            <td class="p-3 font-bold text-zinc-800">${precioFormateado}</td>
+            <td class="p-3 font-semibold text-zinc-800">${comisionFormateada}</td>
+            <td class="p-3"><span class="px-2 py-0.5 ${estatusBadge} text-xs font-bold rounded-full">${pros.estatus || ''}</span></td>
+            <td class="p-3 font-semibold text-zinc-700">${pros.fecha_proximo_seguimiento || '<span class="text-zinc-400">Sin fecha</span>'}</td>
+            <td class="p-3 text-xs text-zinc-600 max-w-xs">${pros.observaciones_seguimiento || '<span class="text-zinc-400">Sin observaciones</span>'}</td>
+            <td class="p-3 text-right">
+              ${puedeEditar ? `
+              <button onclick="abrirModalVentaPros(${idx})" class="text-amber-600 hover:text-amber-800 text-xs font-bold px-2 py-1 bg-amber-50 rounded mr-1"><i class="fa-solid fa-pen"></i> Editar</button>
+              <button onclick="deleteVentaProspecto(${idx})" class="text-rose-600 hover:text-rose-800 text-xs font-bold px-2 py-1 bg-rose-50 rounded"><i class="fa-solid fa-trash"></i></button>
+              ` : '<span class="text-xs text-zinc-400">Sólo lectura</span>'}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // --- RENDERIZADO ---
+    function renderPropiedades() {
+      let propsAMostrar = dataCache.propiedades;
+      const btnNuevaProp = document.getElementById('btn-nueva-prop');
+
+      if (currentUser && currentUser.role === 'propietario') {
+        if (btnNuevaProp) btnNuevaProp.style.display = 'none';
+        document.getElementById('propiedades-header-title').innerText = 'Mis Propiedades — ' + currentUser.name;
+        propsAMostrar = getPropietarioPropiedades(currentUser);
+      } else {
+        if (btnNuevaProp) btnNuevaProp.style.display = 'flex';
+        document.getElementById('propiedades-header-title').innerText = 'Zenil Realty — Inventario';
+      }
+
+      document.getElementById('grid-propiedades').innerHTML = propsAMostrar.map((p) => {
+        const realIndex = dataCache.propiedades.indexOf(p);
+        const fotosList = p.fotos && p.fotos.length > 0 ? p.fotos : ['https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=600&q=80'];
+        
+        let fotosHtml = `<img src="${fotosList[0]}" alt="Inmueble" class="w-full h-40 object-cover">`;
+        if(fotosList.length > 1) {
+          fotosHtml += `<div class="flex gap-1 p-2 overflow-x-auto bg-zinc-50 border-t">${fotosList.map(f=>`<img src="${f}" class="w-12 h-12 object-cover rounded border">`).join('')}</div>`;
+        }
+
+        const mantMxn = p.mantenimiento && parseFloat(p.mantenimiento) > 0 ? `<p class="text-xs text-zinc-600 font-medium">Mantenimiento: <span class="font-bold text-zinc-800">$${Number(p.mantenimiento).toLocaleString()} MXN</span> <span class="block text-[10px] text-amber-700 font-bold">(${p.mantTipo || 'Incluido en la renta'})</span></p>` : '';
+
+        const canManage = (currentUser && (currentUser.role === 'admin' || currentUser.role === 'operador'));
+        const managementControls = canManage ? `
+          <div class="flex justify-end gap-2 pt-2 border-t mt-2">
+            <button onclick="openModal('modal-propiedad', ${realIndex})" class="text-amber-600 hover:text-amber-800 text-xs font-bold px-2 py-1 bg-amber-50 rounded"><i class="fa-solid fa-pen"></i> Editar</button>
+            <button onclick="deletePropiedad(${realIndex})" class="text-rose-600 hover:text-rose-800 text-xs font-bold px-2 py-1 bg-rose-50 rounded"><i class="fa-solid fa-trash"></i> Eliminar</button>
+          </div>
+        ` : '';
+
+        return `
+          <div class="bg-white rounded-2xl border overflow-hidden shadow-sm space-y-2 pb-4">
+            ${fotosHtml}
+            <div class="px-4 space-y-1">
+              <div class="flex justify-between items-center">
+                <h4 class="font-bold">${p.clave} — ${p.titulo}</h4>
+                <span class="text-[10px] font-extrabold px-2 py-0.5 bg-amber-50 text-amber-800 rounded-full">${p.division || 'Zenil Realty'}</span>
+              </div>
+              <p class="text-amber-600 font-extrabold text-base">$${Number(p.precio).toLocaleString()} MXN <span class="text-[11px] font-normal text-zinc-500">/ mes</span></p>
+              ${mantMxn}
+              <p class="text-xs text-zinc-500">Propietario: ${p.propietario}</p>
+              <span class="px-2 py-0.5 bg-emerald-50 text-emerald-700 text-xs font-bold rounded inline-block">${p.estatus}</span>
+              ${managementControls}
+            </div>
+          </div>
+        `;
+      }).join('') || '<div class="text-zinc-400 text-xs col-span-full">Sin propiedades asignadas o registradas.</div>';
+    }
+
+    function renderProspectos() {
+      if (currentUser && currentUser.role === 'inquilino') return;
+      const canManage = (currentUser && (currentUser.role === 'admin' || currentUser.role === 'operador'));
+      
+      document.getElementById('table-prospectos').innerHTML = dataCache.prospectos.map((pros, idx) => {
+        let estatusBadge = 'bg-blue-100 text-blue-800';
+        if (pros.estatus === 'Contactado') estatusBadge = 'bg-purple-100 text-purple-800';
+        if (pros.estatus === 'Cita Agendada') estatusBadge = 'bg-amber-100 text-amber-800';
+        if (pros.estatus === 'En Proceso') estatusBadge = 'bg-emerald-100 text-emerald-800';
+        if (pros.estatus === 'Descartado') estatusBadge = 'bg-zinc-100 text-zinc-500';
+
+        let convertBtn = '';
+        if (canManage && pros.estatus !== 'Descartado') {
+          convertBtn = `<button onclick="convertirAInquilino(${idx})" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded mr-1" title="Dar de alta como Inquilino"><i class="fa-solid fa-user-check mr-1"></i> Convertir</button>`;
+        }
+
+        return `
+          <tr class="border-b hover:bg-zinc-50">
+            <td class="p-3 font-bold">${pros.nombre}</td>
+            <td class="p-3">${pros.tel}</td>
+            <td class="p-3">${pros.email || '<span class="text-zinc-400">N/A</span>'}</td>
+            <td class="p-3 font-semibold text-amber-600">${pros.inmueble}</td>
+            <td class="p-3"><span class="px-2 py-0.5 bg-zinc-100 text-zinc-800 text-xs font-bold rounded-full">${pros.origen_dato || 'Sin origen'}</span></td>
+            <td class="p-3 font-bold text-zinc-800">$${Number(pros.presupuesto).toLocaleString()} MXN</td>
+            <td class="p-3"><span class="px-2 py-0.5 ${estatusBadge} text-xs font-bold rounded-full">${pros.estatus}</span></td>
+            <td class="p-3 font-semibold text-zinc-700">${pros.fecha_proximo_seguimiento || '<span class="text-zinc-400">Sin fecha</span>'}</td>
+            <td class="p-3 text-xs text-zinc-600 max-w-xs">${pros.observaciones_seguimiento || '<span class="text-zinc-400">Sin observaciones</span>'}</td>
+            <td class="p-3 text-right">
+              ${convertBtn}
+              ${canManage ? `
+                <button onclick="openModal('modal-prospecto', ${idx})" class="text-amber-600 hover:text-amber-800 text-xs font-bold px-2 py-1 bg-amber-50 rounded mr-1"><i class="fa-solid fa-pen"></i> Editar</button>
+                <button onclick="deleteProspecto(${idx})" class="text-rose-600 hover:text-rose-800 text-xs font-bold px-2 py-1 bg-rose-50 rounded"><i class="fa-solid fa-trash"></i></button>
+              ` : '<span class="text-xs text-zinc-400">Sólo lectura</span>'}
+            </td>
+          </tr>
+        `;
+      }).join('') || '<tr><td colspan="10" class="p-4 text-center text-zinc-400 text-xs">Sin prospectos registrados en el CRM.</td></tr>';
+    }
+
+    function renderPropietarios() {
+      if (currentUser && currentUser.role === 'inquilino') return;
+      const canManage = (currentUser && (currentUser.role === 'admin' || currentUser.role === 'operador'));
+      document.getElementById('table-propietarios').innerHTML = dataCache.propietarios.map((pr, idx) => `
+        <tr class="border-b">
+          <td class="p-3 font-bold">${pr.nombre}</td>
+          <td class="p-3">${pr.tel}</td>
+          <td class="p-3">${pr.email}</td>
+          <td class="p-3 font-mono font-bold text-amber-600">${pr.pin}</td>
+          <td class="p-3 text-right">
+            ${canManage ? `
+              <button onclick="openModal('modal-propietario', ${idx})" class="text-amber-600 hover:text-amber-800 text-xs font-bold px-2 py-1 bg-amber-50 rounded mr-1"><i class="fa-solid fa-pen"></i> Editar</button>
+              <button onclick="deletePropietario(${idx})" class="text-rose-600 hover:text-rose-800 text-xs font-bold px-2 py-600 hover:text-rose-800 text-xs font-bold px-2 py-1 bg-rose-50 rounded"><i class="fa-solid fa-trash"></i> Eliminar</button>
+            ` : '<span class="text-xs text-zinc-400">Sólo lectura</span>'}
+          </td>
+        </tr>
+      `).join('') || '<tr><td colspan="5" class="p-4 text-center text-zinc-400 text-xs">Sin propietarios registrados.</td></tr>';
+    }
+
+    function renderInquilinos() {
+      if (currentUser && currentUser.role === 'inquilino') return;
+      const canManage = (currentUser && (currentUser.role === 'admin' || currentUser.role === 'operador'));
+      document.getElementById('table-inquilinos').innerHTML = dataCache.inquilinos.map((iq, idx) => `
+        <tr class="border-b">
+          <td class="p-3 font-bold">${iq.nombre}</td>
+          <td class="p-3">${iq.tel}</td>
+          <td class="p-3">${iq.email || 'N/A'}</td>
+          <td class="p-3 font-bold text-amber-600">${iq.inmueble}</td>
+          <td class="p-3 font-mono font-bold text-amber-600">${iq.pin}</td>
+          <td class="p-3 text-right">
+            ${canManage ? `
+              <button onclick="openModal('modal-inquilino', ${idx})" class="text-amber-600 hover:text-amber-800 text-xs font-bold px-2 py-1 bg-amber-50 rounded mr-1"><i class="fa-solid fa-pen"></i> Editar</button>
+              <button onclick="deleteInquilino(${idx})" class="text-rose-600 hover:text-rose-800 text-xs font-bold px-2 py-1 bg-rose-50 rounded"><i class="fa-solid fa-trash"></i> Eliminar</button>
+            ` : '<span class="text-xs text-zinc-400">Sólo lectura</span>'}
+          </td>
+        </tr>
+      `).join('') || '<tr><td colspan="6" class="p-4 text-center text-zinc-400 text-xs">Sin inquilinos registrados.</td></tr>';
+    }
+
+    function renderEmpleados() {
+      if (currentUser && currentUser.role === 'inquilino') return;
+      const canManage = (currentUser && (currentUser.role === 'admin' || currentUser.role === 'operador'));
+      document.getElementById('table-empleados').innerHTML = dataCache.empleados.map((emp, idx) => `
+        <tr class="border-b">
+          <td class="p-3 font-bold">${emp.nombre}</td>
+          <td class="p-3"><span class="px-2 py-1 bg-amber-50 text-amber-800 text-xs font-bold rounded">${emp.division}</span></td>
+          <td class="p-3">${emp.puesto}</td>
+          <td class="p-3">${emp.tel}</td>
+          <td class="p-3 font-mono font-bold text-amber-600">${emp.pin || '----'}</td>
+          <td class="p-3 text-right">
+            ${canManage ? `
+              <button onclick="openModal('modal-empleado', ${idx})" class="text-amber-600 hover:text-amber-800 text-xs font-bold px-2 py-1 bg-amber-50 rounded mr-1"><i class="fa-solid fa-pen"></i> Editar</button>
+              <button onclick="deleteEmpleado(${idx})" class="text-rose-600 hover:text-rose-800 text-xs font-bold px-2 py-1 bg-rose-50 rounded"><i class="fa-solid fa-trash"></i> Eliminar</button>
+            ` : '<span class="text-xs text-zinc-400">Sólo lectura</span>'}
+          </td>
+        </tr>
+      `).join('') || '<tr><td colspan="6" class="p-4 text-center text-zinc-400 text-xs">Sin personal registrado.</td></tr>';
+    }
+
+    function renderExpedientes() {
+      let expsAMostrar = dataCache.expedientes || [];
+      if (currentUser && currentUser.role === 'propietario') {
+        const propsDelPropietario = getPropietarioPropiedades(currentUser);
+        const clavesPropietario = propsDelPropietario.map(p => p.clave);
+        expsAMostrar = expsAMostrar.filter(ex => clavesPropietario.includes(ex.inmueble));
+      }
+      const canManage = (currentUser && (currentUser.role === 'admin' || currentUser.role === 'operador'));
+      document.getElementById('grid-expedientes').innerHTML = expsAMostrar.map((ex, idx) => {
+        let docsHtml = '';
+        if(ex.documentos && ex.documentos.length > 0) {
+          docsHtml = `<div class="space-y-1 mt-2">${ex.documentos.map(d => `<a href="${d.url}" target="_blank" download="${d.name}" class="block text-xs font-bold text-blue-600 hover:underline truncate"><i class="fa-solid fa-file-arrow-down mr-1"></i> ${d.name}</a>`).join('')}</div>`;
+        }
+        return `
+          <div class="bg-white rounded-2xl border p-4 shadow-sm space-y-2">
+            <h4 class="font-bold text-sm text-zinc-900">${ex.titulo}</h4>
+            <p class="text-xs text-amber-600 font-bold">Inmueble: ${ex.inmueble}</p>
+            <p class="text-xs text-zinc-500">Fecha: ${ex.fecha}</p>
+            ${docsHtml}
+            <div class="flex justify-end pt-2 border-t">
+              ${canManage ? `<button onclick="deleteExpediente(${idx})" class="text-rose-600 text-xs font-bold"><i class="fa-solid fa-trash"></i> Eliminar</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('') || '<div class="text-zinc-400 text-xs col-span-full">Sin expedientes digitales registrados.</div>';
+    }
+    
+    function renderTickets() {
+      let ticketsAMostrar = dataCache.tickets || [];
+      if (currentUser && currentUser.role === 'propietario') {
+        const propsDelPropietario = getPropietarioPropiedades(currentUser);
+        const clavesPropietario = propsDelPropietario.map(p => p.clave);
+        ticketsAMostrar = ticketsAMostrar.filter(t => clavesPropietario.includes(t.inmueble));
+      } else if (currentUser && currentUser.role === 'inquilino') {
+        const inqObj = dataCache.inquilinos.find(iq => normalizeStr(iq.nombre) === normalizeStr(currentUser.name));
+        const claveInq = inqObj ? inqObj.inmueble : '';
+        ticketsAMostrar = ticketsAMostrar.filter(t => t.inmueble === claveInq);
+      }
+
+      const canManage = (currentUser && (currentUser.role === 'admin' || currentUser.role === 'operador'));
+      document.getElementById('mantenimiento-list').innerHTML = ticketsAMostrar.map((t) => {
+        const realIdx = dataCache.tickets.indexOf(t);
+        let fotosHtml = '';
+        if(t.fotos && t.fotos.length > 0) {
+          fotosHtml = `<div class="flex gap-2 overflow-x-auto mt-2">${t.fotos.map(f => `<img src="${f}" class="w-20 h-20 object-cover rounded-lg border">`).join('')}</div>`;
+        }
+        return `
+          <div class="bg-white p-4 rounded-2xl border shadow-sm space-y-2">
+            <div class="flex justify-between items-start">
+              <div>
+                <h4 class="font-bold text-sm text-zinc-900">Inmueble: ${t.inmueble}</h4>
+                <p class="text-xs text-zinc-600 mt-1">${t.desc}</p>
+              </div>
+              <span class="px-2 py-0.5 bg-amber-100 text-amber-800 text-xs font-bold rounded">${t.estatus}</span>
+            </div>
+            ${fotosHtml}
+            <div class="flex justify-between items-center text-xs text-zinc-400 pt-2 border-t">
+              <span>${t.fecha || ''}</span>
+              ${canManage ? `<button onclick="deleteTicket(${realIdx})" class="text-rose-600 font-bold"><i class="fa-solid fa-trash"></i> Eliminar</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('') || '<div class="text-zinc-400 text-xs text-center">Sin tickets registrados.</div>';
+    }
+
+    function renderPagos() {
+      let pagosAMostrar = dataCache.pagos || [];
+      const btnRegPago = document.getElementById('btn-registrar-pago');
+      const headerTitle = document.getElementById('cobranza-header-title');
+
+      if (currentUser && currentUser.role !== 'admin' && currentUser.role !== 'operador') {
+        if (btnRegPago) btnRegPago.style.display = 'none';
+
+        if (currentUser.role === 'inquilino') {
+          headerTitle.innerText = 'Mis Pagos de Renta';
+          const inqObj = dataCache.inquilinos.find(iq => normalizeStr(iq.nombre) === normalizeStr(currentUser.name));
+          const claveInq = inqObj ? inqObj.inmueble : '';
+          pagosAMostrar = pagosAMostrar.filter(pg => pg.inmueble === claveInq && pg.tipoFlujo === 'Entrada');
+        } else if (currentUser.role === 'propietario') {
+          headerTitle.innerText = 'Mis Liquidaciones (Salidas)';
+          const userEmail = normalizeStr(currentUser.email);
+          const userName = normalizeStr(currentUser.name);
+          const propsDelPropietario = getPropietarioPropiedades(currentUser);
+          const clavesPropietario = propsDelPropietario.map(p => p.clave);
+
+          pagosAMostrar = pagosAMostrar.filter(pg => {
+            if (pg.tipoFlujo !== 'Salida') return false;
+            const pgEmail = normalizeStr(pg.propietarioEmail);
+            if (pgEmail && userEmail) {
+              return pgEmail === userEmail;
+            }
+            const prop = dataCache.propiedades.find(p => p.clave === pg.inmueble);
+            if (prop) {
+              const propEmail = normalizeStr(prop.propietarioEmail);
+              const propName = normalizeStr(prop.propietario);
+              if (propEmail && userEmail) return propEmail === userEmail;
+              if (propName && userName) return propName === userName;
+            }
+            return clavesPropietario.includes(pg.inmueble);
+          });
+        }
+      } else {
+        if (btnRegPago) btnRegPago.style.display = 'flex';
+        headerTitle.innerText = 'Cobranza y Pagos';
+      }
+
+      const canManage = (currentUser && (currentUser.role === 'admin' || currentUser.role === 'operador'));
+      document.getElementById('table-pagos').innerHTML = pagosAMostrar.map((pg) => {
+        const realIdx = dataCache.pagos.indexOf(pg);
+        let montoDisplay = `$${Number(pg.monto).toLocaleString()} MXN`;
+        if (pg.tipoFlujo === 'Salida' && pg.netoPropietario !== undefined) {
+          montoDisplay = `$${Number(pg.netoPropietario).toLocaleString()} MXN <span class="block text-[10px] text-amber-600 font-semibold">(Bruto: $${Number(pg.monto).toLocaleString()})</span>`;
+        }
+
+        let accionesHtml = `<button onclick="verRecibo(${realIdx})" class="text-amber-600 hover:text-amber-800 text-xs font-bold px-2.5 py-1 bg-amber-50 rounded"><i class="fa-solid fa-print"></i> Ver / Imprimir Recibo</button>`;
+        if (canManage) {
+          accionesHtml += ` <button onclick="deletePago(${realIdx})" class="text-rose-600 hover:text-rose-800 text-xs font-bold px-2.5 py-1 bg-rose-50 rounded ml-1"><i class="fa-solid fa-trash"></i></button>`;
+        }
+        return `
+          <tr class="border-b">
+            <td class="p-3 font-bold">${pg.tipoFlujo || 'Entrada'}</td>
+            <td class="p-3">${pg.fecha || 'N/A'}</td>
+            <td class="p-3 font-bold text-amber-600">${pg.inmueble}</td>
+            <td class="p-3">${pg.concepto}</td>
+            <td class="p-3 font-bold">${montoDisplay}</td>
+            <td class="p-3"><span class="px-2 py-1 bg-zinc-100 text-zinc-800 text-xs font-bold rounded">${pg.estatus}</span></td>
+            <td class="p-3 text-right">${accionesHtml}</td>
+          </tr>
+        `;
+      }).join('') || '<tr><td colspan="7" class="p-4 text-center text-zinc-400 text-xs">Sin registros de pagos o liquidaciones.</td></tr>';
+    }
+
+    // --- FINANZAS (solo Administrador): suplidos, reembolsos, ingresos 100% y gastos ---
+    function fmtMXN(n) {
+      return '$' + (parseFloat(n) || 0).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+    function toggleFinExtraFields() {
+      const tipo = document.getElementById('fin-extra-tipo').value;
+      document.getElementById('fin-extra-reembolso-wrap').classList.toggle('hidden', tipo !== 'Suplido Propietario');
+    }
+    async function saveFinanzaExtra(e) {
+      e.preventDefault();
+      if (!currentUser || currentUser.role !== 'admin') { alert('Acceso denegado. Apartado exclusivo para el Administrador.'); return; }
+      const tipo = document.getElementById('fin-extra-tipo').value;
+      dataCache.finanzasExtra = dataCache.finanzasExtra || [];
+      dataCache.finanzasExtra.push({
+        tipo: tipo,
+        fecha: document.getElementById('fin-extra-fecha').value,
+        inmueble: document.getElementById('fin-extra-inmueble').value,
+        concepto: document.getElementById('fin-extra-concepto').value.trim(),
+        monto: parseFloat(document.getElementById('fin-extra-monto').value) || 0,
+        estadoReembolso: tipo === 'Suplido Propietario' ? document.getElementById('fin-extra-estado').value : ''
+      });
+      await saveToCloud();
+      closeModal('modal-finanza-extra');
+      refreshAllViews();
+      alert('Registro financiero guardado.');
+    }
+    async function marcarReembolsado(idx) {
+      if (!currentUser || currentUser.role !== 'admin') return;
+      if (dataCache.finanzasExtra[idx]) {
+        dataCache.finanzasExtra[idx].estadoReembolso = 'Reembolsado';
+        await saveToCloud();
+        refreshAllViews();
+      }
+    }
+    async function deleteFinanzaExtra(idx) {
+      if (!currentUser || currentUser.role !== 'admin') return;
+      if (confirm('¿Eliminar este movimiento financiero?')) {
+        dataCache.finanzasExtra.splice(idx, 1);
+        await saveToCloud();
+        refreshAllViews();
+      }
+    }
+    function renderFinanzas() {
+      if (!currentUser || currentUser.role !== 'admin') return;
+      const filtro = document.getElementById('fin-filtro-mes');
+      if (!filtro) return;
+      const pagos = dataCache.pagos || [];
+      const extras = dataCache.finanzasExtra || [];
+      const meses = [...new Set(pagos.concat(extras).map(x => String(x.fecha || '').slice(0, 7)).filter(m => /^\d{4}-\d{2}$/.test(m)))].sort().reverse();
+      const mesActual = new Date().toISOString().slice(0, 7);
+      if (!meses.includes(mesActual)) meses.unshift(mesActual);
+      const seleccionado = filtro.value && meses.includes(filtro.value) ? filtro.value : mesActual;
+      filtro.innerHTML = '<option value="TODOS">Todos los meses</option>' + meses.map(m => `<option value="${m}">${m}</option>`).join('');
+      filtro.value = seleccionado;
+      const enMes = x => seleccionado === 'TODOS' || String(x.fecha || '').slice(0, 7) === seleccionado;
+
+      const pagosMes = pagos.filter(enMes);
+      const extrasMes = extras.map((x, idx) => ({ ...x, _idx: idx })).filter(enMes);
+
+      let totalEntradas = 0, totalSalidasDuenos = 0, totalComisionesRenta = 0, totalMantRetenido = 0;
+      pagosMes.forEach(pg => {
+        const monto = parseFloat(pg.monto) || 0;
+        if (pg.tipoFlujo === 'Salida') {
+          totalSalidasDuenos += parseFloat(pg.netoPropietario) || 0;
+          totalComisionesRenta += parseFloat(pg.comisionMonto) || 0;
+          totalMantRetenido += parseFloat(pg.mantenimientoMonto) || 0;
+        } else {
+          totalEntradas += monto;
+        }
+      });
+
+      let totalSuplidosPendientes = 0, totalReembolsosEntrados = 0, totalIngresos100 = 0, totalGastosOperativos = 0;
+      extrasMes.forEach(x => {
+        const monto = parseFloat(x.monto) || 0;
+        if (x.tipo === 'Suplido Propietario' && x.estadoReembolso !== 'Reembolsado') totalSuplidosPendientes += monto;
+        else if (x.tipo === 'Reembolso Propietario') totalReembolsosEntrados += monto;
+        else if (x.tipo === 'Ingreso Directo 100%') totalIngresos100 += monto;
+        else if (x.tipo === 'Gasto Operativo') totalGastosOperativos += monto;
+      });
+
+      const saldoPorCobrarSuplidos = Math.max(0, totalSuplidosPendientes - totalReembolsosEntrados);
+      const gananciaBruta = totalComisionesRenta + totalIngresos100;
+      const gananciaNeta = gananciaBruta - totalGastosOperativos;
+
+      document.getElementById('fin-total-entradas').innerText = fmtMXN(totalEntradas);
+      document.getElementById('fin-total-salidas-duenos').innerText = fmtMXN(totalSalidasDuenos);
+      document.getElementById('fin-saldo-reembolsos').innerText = fmtMXN(saldoPorCobrarSuplidos);
+      document.getElementById('fin-total-gastos').innerText = fmtMXN(totalGastosOperativos);
+      document.getElementById('fin-ganancia-neta').innerText = fmtMXN(gananciaNeta);
+      document.getElementById('fin-ganancia-bruta-sub').innerText = 'Bruta ' + fmtMXN(gananciaBruta) + ' (comisiones ' + fmtMXN(totalComisionesRenta) + ' + ingresos 100% ' + fmtMXN(totalIngresos100) + ')';
+
+      document.getElementById('table-finanzas-rentas').innerHTML = pagosMes.map(pg => `
+        <tr class="border-b">
+          <td class="p-3">${pg.fecha || 'N/A'}</td>
+          <td class="p-3 font-bold text-amber-600">${pg.inmueble || ''}</td>
+          <td class="p-3">${pg.concepto || ''} <span class="text-xs text-zinc-400">(${pg.tipoFlujo || 'Entrada'})</span></td>
+          <td class="p-3 font-bold">${fmtMXN(pg.monto)}</td>
+          <td class="p-3">${pg.tipoFlujo === 'Salida' ? fmtMXN(pg.netoPropietario) : '—'}</td>
+          <td class="p-3">${pg.tipoFlujo === 'Salida' ? fmtMXN(pg.mantenimientoMonto) : '—'}</td>
+          <td class="p-3 font-bold text-emerald-600">${pg.tipoFlujo === 'Salida' ? fmtMXN(pg.comisionMonto) : '—'}</td>
+        </tr>`).join('') || '<tr><td colspan="7" class="p-4 text-center text-zinc-400 text-xs">Sin rentas ni liquidaciones en el periodo.</td></tr>';
+
+      document.getElementById('table-finanzas-extra').innerHTML = extrasMes.map(x => `
+        <tr class="border-b">
+          <td class="p-3">${x.fecha || 'N/A'}</td>
+          <td class="p-3"><span class="px-2 py-0.5 bg-zinc-100 text-zinc-800 text-xs font-bold rounded-full">${x.tipo || ''}</span></td>
+          <td class="p-3 font-bold text-amber-600">${x.inmueble || ''}</td>
+          <td class="p-3">${x.concepto || ''}</td>
+          <td class="p-3 font-bold">${fmtMXN(x.monto)}</td>
+          <td class="p-3">${x.tipo === 'Suplido Propietario' ? `<span class="px-2 py-0.5 text-xs font-bold rounded-full ${x.estadoReembolso === 'Reembolsado' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}">${x.estadoReembolso || 'Pendiente de reembolso'}</span>` : '—'}</td>
+          <td class="p-3 text-right whitespace-nowrap">
+            ${x.tipo === 'Suplido Propietario' && x.estadoReembolso !== 'Reembolsado' ? `<button onclick="marcarReembolsado(${x._idx})" class="text-xs font-bold text-emerald-600 hover:underline mr-2">Marcar Reembolsado</button>` : ''}
+            <button onclick="deleteFinanzaExtra(${x._idx})" class="text-xs font-bold text-red-600 hover:underline">Eliminar</button>
+          </td>
+        </tr>`).join('') || '<tr><td colspan="7" class="p-4 text-center text-zinc-400 text-xs">Sin movimientos extra en el periodo.</td></tr>';
+    }
+  </script>
+</body>
+</html>
