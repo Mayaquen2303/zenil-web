@@ -107,7 +107,7 @@
           </div>
         </div>
         <div class="flex items-center gap-3">
-          <select id="unidad-activa" onchange="cambiarUnidadActiva(this.value)" class="text-xs font-bold px-2 py-1.5 rounded-lg border"><option value="ZENIL_REALTY">Actuar: Zenil Realty</option><option value="ZENIL_GRUPO">Actuar: Zenil Grupo (DG)</option></select><div id="user-badge" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-black text-amber-400 border border-amber-500/30"></div>
+          <div id="user-badge" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-black text-amber-400 border border-amber-500/30"></div>
           <button id="btn-cambiar-pin-prop" onclick="openModal('modal-pin-propietario')" class="hidden px-3 py-1.5 rounded-lg text-xs font-bold text-amber-800 bg-amber-100 hover:bg-amber-200 transition"><i class="fa-solid fa-key mr-1"></i> Cambiar PIN</button>
           <button onclick="logout()" class="px-3 py-1.5 rounded-lg text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 transition"><i class="fa-solid fa-right-from-bracket"></i> Salir</button>
         </div>
@@ -1396,7 +1396,7 @@
             currentUser = { role:'admin', name:'Ismael Ávalos (Lobo)', email:u, authUid:authData.user.id, unidad:rol.unidad_id, rolUnidad:rol.rol_unidad, roles:roles||[], unidadActiva: ((roles||[]).some(r=>r.unidad_id==='ZENIL_REALTY'&&['gerente_unidad','operador'].includes(r.rol_unidad))?'ZENIL_REALTY':'ZENIL_GRUPO') };
             document.getElementById('view-login').classList.add('hidden');
             document.getElementById('view-app').classList.remove('hidden');
-            document.getElementById('user-badge').innerText = currentUser.name; document.getElementById('unidad-activa').value=currentUser.unidadActiva;
+            document.getElementById('user-badge').innerText = currentUser.name; 
             setupMenu(); refreshAllViews(); return;
           }
           await supabaseClient.auth.signOut();
@@ -1448,7 +1448,7 @@
       refreshAllViews();
     }
 
-    function setupMenu() {
+    function setupMenu() { if(currentUser && !currentUser.unidadActiva) currentUser.unidadActiva='ZENIL_REALTY';
       const nav = document.getElementById('nav-menu');
       const navMobile = document.getElementById('nav-menu-mobile');
       let menuHtml = '';
@@ -1549,7 +1549,7 @@
     }
 
     function showSection(id) {
-      if (id === 'realty') { if(currentUser && (currentUser.roles||[]).some(r=>r.unidad_id==='ZENIL_REALTY'&&['gerente_unidad','operador'].includes(r.rol_unidad))) { currentUser.unidadActiva='ZENIL_REALTY'; const sel=document.getElementById('unidad-activa'); if(sel) sel.value='ZENIL_REALTY'; setupMenu(); cargarDatosPago(); } else { alert('Datos de pago: gerente/personal Zenil Realty.'); return; } }
+      if (id === 'realty') { if(currentUser && (currentUser.roles||[]).some(r=>r.unidad_id==='ZENIL_REALTY'&&['gerente_unidad','operador'].includes(r.rol_unidad))) { currentUser.unidadActiva='ZENIL_REALTY';  setupMenu(); cargarDatosPago(); } else { alert('Datos de pago: gerente/personal Zenil Realty.'); return; } }
       if (id === 'zenil-grupo' && !(currentUser && currentUser.unidadActiva==='ZENIL_GRUPO' && (currentUser.roles||[]).some(r=>r.unidad_id==='ZENIL_GRUPO' && r.rol_unidad==='director_general'))) { alert('Acceso denegado. Zenil Grupo es solo Dirección General.'); return; }
       if (currentUser && currentUser.role !== 'admin' && (id === 'configuracion' || id === 'finanzas')) {
         alert("Acceso denegado. Apartado exclusivo para el Administrador.");
@@ -1566,7 +1566,7 @@
       if(target) {
         target.classList.remove('hidden');
         if (id === 'finanzas') renderFinanzas();
-        if (id === 'realty') { if(currentUser && (currentUser.roles||[]).some(r=>r.unidad_id==='ZENIL_REALTY'&&['gerente_unidad','operador'].includes(r.rol_unidad))) { currentUser.unidadActiva='ZENIL_REALTY'; const sel=document.getElementById('unidad-activa'); if(sel) sel.value='ZENIL_REALTY'; setupMenu(); cargarDatosPago(); } else { alert('Datos de pago: gerente/personal Zenil Realty.'); return; } }
+        if (id === 'realty') { if(currentUser && (currentUser.roles||[]).some(r=>r.unidad_id==='ZENIL_REALTY'&&['gerente_unidad','operador'].includes(r.rol_unidad))) { currentUser.unidadActiva='ZENIL_REALTY';  setupMenu(); cargarDatosPago(); } else { alert('Datos de pago: gerente/personal Zenil Realty.'); return; } }
       if (id === 'zenil-grupo') renderZenilGrupo();
         if (id === 'configuracion' && currentUser && currentUser.role === 'admin') {
           document.getElementById('cfg-empresa').value = dataCache.empresaConfig.empresa || 'Zenil Grupo Inmobiliario';
