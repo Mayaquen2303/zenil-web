@@ -247,7 +247,7 @@
           </table>
         </div>
         <div id="sec-datos-pago" class="bg-white rounded-2xl border border-amber-200 shadow-sm p-6 hidden">
-          <div class="flex justify-between items-center"><h4 class="font-extrabold">Datos de pago propietarios · Zenil Realty · Solo DG/Admin</h4><button onclick="openModal('modal-datos-pago')" class="bg-black text-amber-400 font-bold px-3 py-2 rounded-xl text-xs">+ Capturar / actualizar</button></div>
+          <div class="flex justify-between items-center"><h4 class="font-extrabold">Datos de pago propietarios · Zenil Realty · Solo gerente Zenil Realty</h4><button onclick="openModal('modal-datos-pago')" class="bg-black text-amber-400 font-bold px-3 py-2 rounded-xl text-xs">+ Capturar / actualizar</button></div>
           <p class="text-xs text-zinc-500 mt-2">Se guarda solo en zcore_propietarios_datos_pago con RLS. Nunca en zenil_store. Beneficiario distinto exige autorización firmada.</p>
           <div id="lista-datos-pago" class="text-sm mt-3">Sin cargar.</div>
           <button onclick="cargarDatosPago()" class="mt-3 text-xs font-bold text-amber-700">Actualizar lista</button>
@@ -630,7 +630,7 @@
 
   <div id="modal-datos-pago" class="fixed inset-0 bg-black/80 z-[100] hidden flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl my-auto">
-      <div class="flex justify-between border-b pb-3"><h3 class="font-extrabold">Datos de pago · Solo DG/Admin</h3><button onclick="closeModal('modal-datos-pago')" class="text-xl">×</button></div>
+      <div class="flex justify-between border-b pb-3"><h3 class="font-extrabold">Datos de pago · Solo gerente Zenil Realty</h3><button onclick="closeModal('modal-datos-pago')" class="text-xl">×</button></div>
       <form onsubmit="saveDatosPago(event)" class="space-y-3">
         <input id="dp-inmueble" required placeholder="Clave inmueble ej. ZR-004" class="w-full px-4 py-3 border rounded-xl text-sm">
         <input id="dp-banco" required placeholder="Banco" class="w-full px-4 py-3 border rounded-xl text-sm">
@@ -1390,7 +1390,7 @@
           const { data: roles } = await supabaseClient.from('zcore_usuarios_unidades').select('unidad_id,rol_unidad').eq('usuario_id', authData.user.id);
           const rol = (roles||[]).find(r => ['director_general','gerente_unidad'].includes(r.rol_unidad));
           if (rol) {
-            currentUser = { role:'admin', name:'Ismael Ávalos (Lobo)', email:u, authUid:authData.user.id, unidad:rol.unidad_id, rolUnidad:rol.rol_unidad };
+            currentUser = { role:'admin', name:'Ismael Ávalos (Lobo)', email:u, authUid:authData.user.id, unidad:rol.unidad_id, rolUnidad:rol.rol_unidad, roles:roles||[] };
             document.getElementById('view-login').classList.add('hidden');
             document.getElementById('view-app').classList.remove('hidden');
             document.getElementById('user-badge').innerText = currentUser.name;
@@ -1465,7 +1465,7 @@
           <button onclick="showSection('cobranza'); toggleMobileMenu();" class="w-full text-left px-4 py-3 rounded-xl font-bold text-zinc-300 hover:bg-zinc-900"><i class="fa-solid fa-file-invoice-dollar mr-2"></i> Cobranza y Pagos</button>
           <button onclick="showSection('mantenimiento'); toggleMobileMenu();" class="w-full text-left px-4 py-3 rounded-xl font-bold text-zinc-300 hover:bg-zinc-900"><i class="fa-solid fa-screwdriver-wrench mr-2"></i> Soluciones</button>
           <button onclick="showSection('finanzas'); toggleMobileMenu();" class="w-full text-left px-4 py-3 rounded-xl font-bold text-zinc-300 hover:bg-zinc-900"><i class="fa-solid fa-sack-dollar mr-2"></i> Finanzas Zenil</button>
-          <button onclick="showSection('zenil-grupo'); toggleMobileMenu();" class="w-full text-left px-4 py-3 rounded-xl font-bold text-amber-400 hover:bg-zinc-900"><i class="fa-solid fa-layer-group mr-2"></i> Zenil Grupo (DG)</button>
+          ${(currentUser.roles||[]).some(r=>r.unidad_id==='ZENIL_GRUPO' && r.rol_unidad==='director_general') ? `<button onclick="showSection('zenil-grupo'); toggleMobileMenu();" class="w-full text-left px-4 py-3 rounded-xl font-bold text-amber-400 hover:bg-zinc-900"><i class="fa-solid fa-layer-group mr-2"></i> Zenil Grupo (DG)</button>` : ''}
           <button onclick="showSection('configuracion'); toggleMobileMenu();" class="w-full text-left px-4 py-3 rounded-xl font-bold text-amber-400 bg-zinc-900"><i class="fa-solid fa-gear mr-2"></i> Configuración</button>
         `;
         showSection('dashboard');
@@ -1546,7 +1546,8 @@
     }
 
     function showSection(id) {
-      if (currentUser && currentUser.role !== 'admin' && (id === 'configuracion' || id === 'finanzas' || id === 'zenil-grupo')) {
+      if (id === 'zenil-grupo' && !(currentUser && (currentUser.roles||[]).some(r=>r.unidad_id==='ZENIL_GRUPO' && r.rol_unidad==='director_general'))) { alert('Acceso denegado. Zenil Grupo es solo Dirección General.'); return; }
+      if (currentUser && currentUser.role !== 'admin' && (id === 'configuracion' || id === 'finanzas')) {
         alert("Acceso denegado. Apartado exclusivo para el Administrador.");
         return;
       }
@@ -2883,18 +2884,18 @@
 
 
     // DATOS DE PAGO PROPIETARIOS — solo DG/Admin UI; RLS es la barrera real.
-    function esDGAdmin(){ return !!(currentUser && currentUser.role==='admin' && currentUser.authUid && ['director_general','gerente_unidad'].includes(currentUser.rolUnidad)); }
+    function esDGAdmin(){ return !!(currentUser && currentUser.authUid && (currentUser.roles||[]).some(r=>r.unidad_id==='ZENIL_REALTY' && r.rol_unidad==='gerente_unidad')); }
     function toggleBeneficiarioDistinto(){ document.getElementById('dp-beneficiario').classList.toggle('hidden', !document.getElementById('dp-distinto').checked); }
     async function cargarDatosPago(){
       const box=document.getElementById('sec-datos-pago'); if(!box) return;
       box.classList.toggle('hidden', !esDGAdmin()); if(!esDGAdmin()) return;
       const lista=document.getElementById('lista-datos-pago');
       const {data,error}=await supabaseClient.from('zcore_propietarios_datos_pago').select('inmueble_clave,banco,titular,clabe,tarjeta_ultimos_4,es_beneficiario_distinto,beneficiario_nombre').eq('unidad_id','ZENIL_REALTY').order('inmueble_clave');
-      if(error){ lista.textContent='No se pudo leer (se requiere sesión Supabase Auth DG/admin): '+error.message; return; }
+      if(error){ lista.textContent='No se pudo leer (se requiere sesión Supabase Auth gerente Realty): '+error.message; return; }
       lista.innerHTML=(data||[]).map(r=>`<div class="border-b py-2"><b>${r.inmueble_clave}</b> · ${r.banco} · ${r.titular} · CLABE ••••${(r.clabe||'').slice(-4)} · Tarjeta ••••${r.tarjeta_ultimos_4||'----'}${r.es_beneficiario_distinto?' · Beneficiario: '+r.beneficiario_nombre:''}</div>`).join('')||'Sin datos de pago registrados.';
     }
     async function saveDatosPago(e){
-      e.preventDefault(); if(!esDGAdmin()){alert('Acceso denegado. Solo DG/Admin.');return;}
+      e.preventDefault(); if(!esDGAdmin()){alert('Acceso denegado. Solo gerente Zenil Realty.');return;}
       const distinto=document.getElementById('dp-distinto').checked;
       const clabe=document.getElementById('dp-clabe').value.trim(), tarjeta=document.getElementById('dp-tarjeta4').value.trim();
       if(clabe && !/^[0-9]{18}$/.test(clabe)){alert('CLABE debe tener 18 dígitos.');return;}
@@ -2902,7 +2903,7 @@
       const row={unidad_id:'ZENIL_REALTY',inmueble_clave:document.getElementById('dp-inmueble').value.trim(),banco:document.getElementById('dp-banco').value.trim(),titular:document.getElementById('dp-titular').value.trim(),clabe:clabe||null,numero_cuenta:document.getElementById('dp-cuenta').value.trim()||null,tarjeta_ultimos_4:tarjeta||null,es_beneficiario_distinto:distinto,beneficiario_nombre:distinto?document.getElementById('dp-beneficiario-nombre').value.trim():null,beneficiario_parentesco_relacion:distinto?document.getElementById('dp-beneficiario-relacion').value.trim():null,autorizacion_firmada_url:distinto?document.getElementById('dp-autorizacion-url').value.trim():null,autorizacion_firmada_fecha:distinto?(document.getElementById('dp-autorizacion-fecha').value||null):null,updated_at:new Date().toISOString()};
       if(distinto && (!row.beneficiario_nombre || !row.autorizacion_firmada_url)){alert('Beneficiario distinto exige nombre y autorización firmada.');return;}
       const {error}=await supabaseClient.from('zcore_propietarios_datos_pago').upsert(row,{onConflict:'unidad_id,inmueble_clave'});
-      if(error){alert('No se guardó. Se requiere sesión Supabase Auth DG/admin. '+error.message);return;}
+      if(error){alert('No se guardó. Se requiere sesión Supabase Auth gerente Realty. '+error.message);return;}
       closeModal('modal-datos-pago'); cargarDatosPago(); alert('Datos de pago guardados.');
     }
     function renderPropietarios() {
